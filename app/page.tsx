@@ -239,13 +239,13 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-neutral-50 text-neutral-900">
       <div className="flex min-h-screen items-center justify-center px-4 py-8 sm:py-12">
-        <div className="w-full max-w-3xl">
+        <div className="w-full max-w-6xl">
           {/* Header */}
-          <header className="mb-10 text-left sm:text-center">
-            <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-neutral-900">
+          <header className="mb-16 text-left sm:text-center mt-12">
+            <h1 className="text-6xl sm:text-8xl font-serif font-bold tracking-tighter text-neutral-900">
               Unsaid
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed max-w-xl sm:mx-auto">
+            <p className="mt-4 text-base sm:text-xl text-neutral-600 leading-relaxed max-w-xl sm:mx-auto">
               Write what you never said. No names. No judgments.
             </p>
 
@@ -274,7 +274,7 @@ export default function HomePage() {
           {/* Writing area */}
           <section
             aria-label="Share what you are feeling"
-            className="mb-10"
+            className="mb-16 max-w-3xl mx-auto"
           >
             <form
               onSubmit={handleSubmit}
@@ -302,8 +302,8 @@ export default function HomePage() {
                 </div>
 
                 {/* Mood tags */}
-                <div className="flex flex-wrap gap-2 text-xs text-neutral-600">
-                  <span className="mr-1 text-[11px] uppercase tracking-wide text-neutral-500">
+                <div className="flex flex-wrap gap-2 text-sm text-neutral-600">
+                  <span className="mr-1 text-[13px] font-bold uppercase tracking-wider text-neutral-500">
                     Optional mood
                   </span>
                   {MOOD_TAGS.map((tag) => {
@@ -330,7 +330,7 @@ export default function HomePage() {
               </div>
 
               <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-                <div className="space-y-1 text-xs sm:text-[13px] text-neutral-600">
+                <div className="space-y-1 text-sm sm:text-base text-neutral-600 font-medium leading-relaxed">
                   <p id="character-count">
                     {remaining >= 0
                       ? `${remaining} characters of space left. Take only what you need.`
@@ -382,13 +382,13 @@ export default function HomePage() {
           {randomFeeling && (
             <section
               aria-label="One feeling at a time"
-              className="mb-8"
+              className="mb-12 max-w-xl mx-auto"
             >
-              <div className="mb-3 text-xs uppercase tracking-wide text-neutral-500">
+              <div className="mb-3 text-xs uppercase tracking-wide text-neutral-500 text-center">
                 One at a time
               </div>
-              <article className="rounded-2xl border border-neutral-300 bg-white px-4 py-4 sm:px-5 sm:py-5 text-sm leading-relaxed text-neutral-800">
-                <header className="mb-3 flex items-center justify-between text-[11px] font-medium tracking-wide text-neutral-500">
+              <article className="rounded-2xl border-2 border-neutral-900 bg-white px-6 py-6 text-sm leading-relaxed text-neutral-800 shadow-md">
+                <header className="mb-4 flex items-center justify-between text-[11px] font-medium tracking-wide text-neutral-500">
                   <span className="uppercase">Unsaid</span>
                   {randomFeeling.mood && (
                     <span className="rounded-full border border-neutral-300 bg-neutral-50 px-2 py-0.5 text-[10px] text-neutral-700">
@@ -396,10 +396,10 @@ export default function HomePage() {
                     </span>
                   )}
                 </header>
-                <p className="whitespace-pre-wrap text-[13px] sm:text-sm">
+                <p className="whitespace-pre-wrap text-base">
                   {randomFeeling.content}
                 </p>
-                <footer className="mt-3 flex items-center justify-between text-[11px] text-neutral-600">
+                <footer className="mt-4 flex items-center justify-between text-[11px] text-neutral-600 pt-4 border-t border-neutral-100">
                   <span>{timeAgoIso(randomFeeling.created_at)}</span>
                   <span>{formatDateIso(randomFeeling.created_at)}</span>
                 </footer>
@@ -409,103 +409,101 @@ export default function HomePage() {
 
           {/* Quiet mode stops here */}
           {isQuietMode ? null : (
-            <section aria-label="Recently released feelings">
-              <div className="mb-3 sm:mb-4">
-                <h2 className="text-sm font-medium tracking-wide text-neutral-700 uppercase">
+            <section aria-label="Recently released feelings" className="mt-20">
+              <div className="mb-10 text-left sm:text-center">
+                <h2 className="text-3xl sm:text-4xl font-serif font-bold tracking-tight text-neutral-900">
                   Unsaid, now spoken
                 </h2>
-                <p className="mt-1 text-xs text-neutral-600">
+                <p className="mt-3 text-base sm:text-lg text-neutral-600 max-w-lg sm:mx-auto">
                   Quiet confessions from people you will never meet, but somehow
                   know.
                 </p>
               </div>
 
               {isLoadingFeed ? (
-                <p className="text-sm text-neutral-600 leading-relaxed">
-                  Gathering what others have been holding in.
+                <p className="text-base text-neutral-500 italic mt-8 font-serif">
+                  Gathering what others have been holding in...
                 </p>
               ) : feelings.length === 0 ? (
-                <p className="text-sm text-neutral-600 leading-relaxed">
+                <p className="text-lg text-neutral-600 leading-relaxed mt-10 text-center py-10 border border-dashed border-neutral-300 rounded-3xl">
                   When someone shares, it will appear here. For now, there is
                   room for your first unsaid thing.
                 </p>
               ) : (
-                <div className="-mx-4 overflow-x-auto pb-2">
-                  <div className="flex snap-x snap-mandatory gap-4 px-4">
-                    {feelings.map((feeling, index) => {
-                      const isJustReleased = justReleasedId === feeling.id;
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {feelings.map((feeling, index) => {
+                    const isJustReleased = justReleasedId === feeling.id;
 
-                      let cardTone =
-                        "border-neutral-200 bg-neutral-50 hover:border-neutral-300";
-                      if (!isJustReleased) {
-                        if (index % 3 === 1) {
-                          cardTone =
-                            "border-neutral-200 bg-slate-50 hover:border-neutral-300";
-                        } else if (index % 3 === 2) {
-                          cardTone =
-                            "border-neutral-200 bg-stone-50 hover:border-neutral-300";
-                        }
+                    let cardTone =
+                      "border-neutral-200 bg-neutral-50 hover:border-neutral-900";
+                    if (!isJustReleased) {
+                      if (index % 3 === 1) {
+                        cardTone =
+                          "border-neutral-200 bg-slate-50 hover:border-neutral-900";
+                      } else if (index % 3 === 2) {
+                        cardTone =
+                          "border-neutral-200 bg-stone-50 hover:border-neutral-900";
                       }
+                    }
 
-                      return (
-                        <article
-                          key={feeling.id}
-                          className={`group flex h-72 w-64 flex-col justify-between rounded-2xl border px-4 py-4 text-sm leading-relaxed text-neutral-800 shadow-sm transition-colors snap-start sm:h-80 sm:w-72 sm:px-5 sm:py-5 ${isJustReleased
-                            ? "border-neutral-400 bg-white"
-                            : cardTone
-                            }`}
-                          aria-label="Anonymous confession"
-                        >
-                          <div>
-                            <header className="mb-4 flex items-center justify-between text-[11px] font-medium tracking-wide text-neutral-600">
-                              <span className="uppercase">Unsaid</span>
-                              {feeling.mood && (
-                                <span className="rounded-full border border-neutral-300 bg-white/80 px-2 py-0.5 text-[10px] text-neutral-700">
-                                  {feeling.mood}
-                                </span>
-                              )}
-                            </header>
-                            <p className="whitespace-pre-wrap text-[13px] sm:text-sm">
-                              {feeling.content}
+                    return (
+                      <article
+                        key={feeling.id}
+                        className={`group flex min-h-[380px] flex-col justify-between rounded-2xl border-2 border-neutral-900 px-6 py-6 text-sm leading-relaxed text-neutral-800 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md ${isJustReleased
+                          ? "bg-white"
+                          : `${cardTone.split(' ')[1]}`
+                          }`}
+                        aria-label="Anonymous confession"
+                      >
+                        <div>
+                          <header className="mb-4 flex items-center justify-between text-[11px] font-medium tracking-wide text-neutral-600 uppercase">
+                            <span>Unsaid</span>
+                            {feeling.mood && (
+                              <span className="rounded-full border border-neutral-300 bg-white/80 px-2 py-0.5 text-[10px] text-neutral-700">
+                                {feeling.mood}
+                              </span>
+                            )}
+                          </header>
+                          <p className="whitespace-pre-wrap text-[15px] sm:text-[16px] leading-relaxed">
+                            {feeling.content}
+                          </p>
+                        </div>
+
+                        <footer className="mt-6 flex flex-col gap-4">
+                          <div className="text-[11px] text-neutral-500 pt-4 border-t border-neutral-200/50">
+                            <p className="uppercase tracking-wide font-medium">
+                              {isJustReleased
+                                ? "Just released"
+                                : timeAgoIso(feeling.created_at)}
+                            </p>
+                            <p className="mt-0.5">
+                              {formatDateIso(feeling.created_at)}
                             </p>
                           </div>
 
-                          <footer className="mt-4 flex items-end justify-between gap-3">
-                            <div className="text-[11px] text-neutral-600">
-                              <p className="uppercase tracking-wide">
-                                {isJustReleased
-                                  ? "Just released"
-                                  : timeAgoIso(feeling.created_at)}
-                              </p>
-                              <p className="mt-0.5 text-[11px] tracking-normal">
-                                {formatDateIso(feeling.created_at)}
-                              </p>
-                            </div>
-
-                            <div className="flex flex-col items-end gap-1">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleFelt(feeling.id)}
-                                className="group inline-flex h-8 w-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-xs text-neutral-600 shadow-sm transition-transform transition-colors hover:border-neutral-400 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-600 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-50 active:scale-95"
-                                aria-label={
-                                  feeling.felt
-                                    ? "Remove your gentle reaction to this"
-                                    : "Gently react to this"
-                                }
-                              >
-                                <HeartIcon filled={feeling.felt} />
-                              </button>
-                              {feeling.felt && (
-                                <span className="rounded-full bg-neutral-900/5 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
-                                  Felt
-                                </span>
-                              )}
-                            </div>
-                          </footer>
-                        </article>
-                      );
-                    })}
-                  </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFelt(feeling.id)}
+                              className="group inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-xs text-neutral-600 shadow-sm transition-all hover:border-neutral-900 hover:text-neutral-900 active:scale-95"
+                              aria-label={
+                                feeling.felt
+                                  ? "Remove your gentle reaction to this"
+                                  : "Gently react to this"
+                              }
+                            >
+                              <HeartIcon filled={feeling.felt} />
+                            </button>
+                            {feeling.felt && (
+                              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-600 border border-rose-100 uppercase tracking-wider">
+                                Felt
+                              </span>
+                            )}
+                          </div>
+                        </footer>
+                      </article>
+                    );
+                  })}
                 </div>
               )}
             </section>
