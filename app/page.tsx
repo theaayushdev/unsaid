@@ -2,6 +2,9 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabaseBrowser";
+import LikeButton from "@/components/LikeButton";
+import CommentButton from "@/components/CommentButton";
+import { containsProfanity, canPost, recordPost } from "@/lib/safety";
 
 type MoodTag = "Unsaid" | "Missing" | "Letting go" | "Gratitude" | "Uncertain";
 
@@ -93,6 +96,18 @@ export default function HomePage() {
     event.preventDefault();
     if (isEmpty || isOverLimit || isSubmitting) return;
 
+    // Safety checks
+    if (containsProfanity(text)) {
+      alert("Please keep the words kind and safe. Some words used are not allowed.");
+      return;
+    }
+
+    const { allowed, remainingSeconds } = canPost("confession");
+    if (!allowed) {
+      alert(`Please wait ${remainingSeconds} seconds before releasing another thought.`);
+      return;
+    }
+
     // Draft mode: keep it local, do not publish to feed
     if (isDraftMode) {
       setSavedDraft(text.trim());
@@ -139,6 +154,7 @@ export default function HomePage() {
       setJustReleasedId(newFeeling.id);
       setText("");
       setIsSubmitting(false);
+      recordPost("confession");
     } catch (error) {
       console.error("Network error while releasing", error);
       setIsSubmitting(false);
@@ -396,12 +412,24 @@ export default function HomePage() {
                     </span>
                   )}
                 </header>
-                <p className="whitespace-pre-wrap text-base">
+                <p className="whitespace-pre-wrap break-words text-base">
                   {randomFeeling.content}
                 </p>
                 <footer className="mt-4 flex items-center justify-between text-[11px] text-neutral-600 pt-4 border-t border-neutral-100">
-                  <span>{timeAgoIso(randomFeeling.created_at)}</span>
-                  <span>{formatDateIso(randomFeeling.created_at)}</span>
+                  <div className="flex flex-col">
+                    <span>{timeAgoIso(randomFeeling.created_at)}</span>
+                    <span>{formatDateIso(randomFeeling.created_at)}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <LikeButton
+                      feelingId={randomFeeling.id}
+                      onDelete={() => {
+                        setFeelings(prev => prev.filter(f => f.id !== randomFeeling.id));
+                        setRandomId(null);
+                      }}
+                    />
+                    <CommentButton feeling={randomFeeling} />
+                  </div>
                 </footer>
               </article>
             </section>
@@ -464,7 +492,7 @@ export default function HomePage() {
                               </span>
                             )}
                           </header>
-                          <p className="whitespace-pre-wrap text-[15px] sm:text-[16px] leading-relaxed">
+                          <p className="whitespace-pre-wrap break-words text-[15px] sm:text-[16px] leading-relaxed">
                             {feeling.content}
                           </p>
                         </div>
@@ -481,24 +509,12 @@ export default function HomePage() {
                             </p>
                           </div>
 
-                          <div className="flex items-center justify-between gap-1">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleFelt(feeling.id)}
-                              className="group inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-xs text-neutral-600 shadow-sm transition-all hover:border-neutral-900 hover:text-neutral-900 active:scale-95"
-                              aria-label={
-                                feeling.felt
-                                  ? "Remove your gentle reaction to this"
-                                  : "Gently react to this"
-                              }
-                            >
-                              <HeartIcon filled={feeling.felt} />
-                            </button>
-                            {feeling.felt && (
-                              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-600 border border-rose-100 uppercase tracking-wider">
-                                Felt
-                              </span>
-                            )}
+                          <div className="flex items-center justify-start gap-2">
+                            <LikeButton
+                              feelingId={feeling.id}
+                              onDelete={() => setFeelings(prev => prev.filter(f => f.id !== feeling.id))}
+                            />
+                            <CommentButton feeling={feeling} />
                           </div>
                         </footer>
                       </article>
