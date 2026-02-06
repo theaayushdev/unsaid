@@ -9,4 +9,3 @@ Sometimes, we carry messages in our hearts that never reach the people we care a
 Because even if the world never sees them, your feelings are real, and they deserve to be felt.
 
 > Let your heart speak. Let it be heard, even if it’s only here.
-> let it be heard !!
