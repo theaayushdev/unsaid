@@ -21,7 +21,7 @@ export function FeelingText({ feeling }: { feeling: Feeling }) {
 
 export function FeelingMeta({ feeling, onLike }: { feeling: Feeling; onLike: (state: LikeState) => void }) {
   return (
-    <div className="flex items-center text-sm text-soft">
+    <div className="flex flex-wrap items-center text-sm text-soft">
       <span className="mr-auto">
         <TimeAgo iso={feeling.created_at} />
         {feeling.mood && ` · ${feeling.mood}`}
@@ -57,7 +57,7 @@ export default function FeelingDialog({
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        <div className="space-y-6 overflow-y-auto p-6 sm:p-8">
+        <div className="space-y-6 overflow-y-auto p-5 sm:p-8">
           <div className="pr-8">
             <FeelingText feeling={feeling} />
           </div>

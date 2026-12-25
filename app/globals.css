@@ -92,7 +92,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line bg-card px-4 text-sm text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line whitespace-nowrap bg-card px-4 text-sm text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {

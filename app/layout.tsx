@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="relative flex min-h-dvh flex-col font-sans">
         <ThemeToggle />
         <div className="flex-1">{children}</div>
-        <footer className="mx-auto flex w-full max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-10 text-sm text-soft">
+        <footer className="mx-auto flex w-full max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 sm:px-6 2xl:max-w-[96rem] py-10 text-sm text-soft">
           <Link className="link" href="/about">Privacy and rules</Link>
           <a className="link" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">
             Need to talk to someone?

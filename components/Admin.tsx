@@ -134,7 +134,7 @@ export default function AdminPanel() {
                 {item.reasons.length} {item.reasons.length === 1 ? "report" : "reports"}: {[...new Set(item.reasons)].join(", ")}
               </p>
             )}
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               {(item.hidden || !item.reviewed) && <button type="button" onClick={() => act(item, "approve")} className="btn">Approve</button>}
               {!item.hidden && <button type="button" onClick={() => act(item, "hide")} className="btn">Hide</button>}
               <button type="button" onClick={() => act(item, "delete")} className="btn text-felt">Delete</button>

@@ -118,8 +118,8 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4">
-      <header className="pt-16 pb-8 text-center sm:pt-24">
+    <main className="mx-auto max-w-6xl px-4 sm:px-6 2xl:max-w-[96rem]">
+      <header className="pt-16 pb-8 text-center sm:pt-20">
         <h1 className="text-6xl font-medium tracking-tighter sm:text-8xl">Unsaid</h1>
         <p className="mt-4 text-lg text-soft">Write what you never said. No names. No judgments.</p>
       </header>
@@ -189,7 +189,7 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
               : "Nothing here yet. There is room for your first unsaid thing."}
           </p>
         ) : (
-          <div aria-busy={loading} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div aria-busy={loading} className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 2xl:grid-cols-4">
             {feelings.map((feeling) => (
               <FeelingCard
                 key={feeling.id}
