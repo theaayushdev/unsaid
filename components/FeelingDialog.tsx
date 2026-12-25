@@ -47,12 +47,21 @@ export default function FeelingDialog({
   return (
     <Dialog label="One feeling and its comments" onClose={onClose} className="max-w-2xl max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
       <div className="flex max-h-[90dvh] flex-col max-sm:h-full max-sm:max-h-none">
-        <div className="flex justify-end gap-2 border-b border-line p-3">
-          {onAnother && <button type="button" onClick={onAnother} className="btn">Read another</button>}
-          <button type="button" onClick={onClose} className="btn">Close</button>
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-full bg-card text-soft hover:text-ink"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth={1.75} strokeLinecap="round">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
         <div className="space-y-6 overflow-y-auto p-6 sm:p-8">
-          <FeelingText feeling={feeling} />
+          <div className="pr-8">
+            <FeelingText feeling={feeling} />
+          </div>
+          {onAnother && <button type="button" onClick={onAnother} className="btn">Read another</button>}
           <FeelingMeta feeling={feeling} onLike={onUpdate} />
           <hr className="border-line" />
           <Comments key={feeling.id} feelingId={feeling.id} open={feeling.allow_replies} onCount={(comment_count) => onUpdate({ comment_count })} />
