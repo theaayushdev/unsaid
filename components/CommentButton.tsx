@@ -60,7 +60,7 @@ export default function CommentButton({ feeling }: CommentButtonProps) {
                 type="button"
                 onClick={() => setIsOpen(true)}
                 className="group flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-600 transition-all hover:border-neutral-900 hover:text-neutral-900 active:scale-95"
-                aria-label="View comments"
+                aria-label="View comments ."
             >
                 <svg
                     viewBox="0 0 24 24"

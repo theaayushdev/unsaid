@@ -63,9 +63,22 @@ export function filterProfanity(text: string): string {
     return filtered;
 }
 
-export function canPost(type: "confession" | "comment"): { allowed: boolean; remainingSeconds: number } {
+export const MAX_CONFESSIONS = 5;
+
+export function canPost(type: "confession" | "comment"): { allowed: boolean; remainingSeconds: number; countReached?: boolean } {
+    if (typeof window === 'undefined') return { allowed: true, remainingSeconds: 0 };
+
+    // Check lifetime limit for confessions
+    if (type === "confession") {
+        const countKey = 'unsaid_confession_count';
+        const count = parseInt(localStorage.getItem(countKey) || "0");
+        if (count >= 5) {
+            return { allowed: false, remainingSeconds: 0, countReached: true };
+        }
+    }
+
     const key = `unsaid_last_${type}`;
-    const lastPost = typeof window !== 'undefined' ? localStorage.getItem(key) : null;
+    const lastPost = localStorage.getItem(key);
     const now = Date.now();
     const cooldown = type === "confession" ? 60000 : 10000; // 1 min for confessions, 10s for comments
 
@@ -83,6 +96,13 @@ export function canPost(type: "confession" | "comment"): { allowed: boolean; rem
 
 export function recordPost(type: "confession" | "comment") {
     if (typeof window !== 'undefined') {
-        localStorage.setItem(`unsaid_last_${type}`, Date.now().toString());
+        const now = Date.now().toString();
+        localStorage.setItem(`unsaid_last_${type}`, now);
+
+        if (type === "confession") {
+            const countKey = 'unsaid_confession_count';
+            const currentCount = parseInt(localStorage.getItem(countKey) || "0");
+            localStorage.setItem(countKey, (currentCount + 1).toString());
+        }
     }
 }
