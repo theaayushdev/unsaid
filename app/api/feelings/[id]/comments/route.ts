@@ -1,4 +1,4 @@
-import { addComment, getComments, getFeeling } from "@/lib/feelings";
+import { addComment, findThread, getComments, getFeeling } from "@/lib/feelings";
 import { cleanText, findProblem } from "@/lib/safety";
 import { ApiError, rateLimit, readBody, requireId, route } from "@/lib/security";
 import { MAX_COMMENT, type Feeling } from "@/lib/types";
@@ -28,5 +28,11 @@ export const POST = route<Context>(async (req, ctx) => {
   await rateLimit(req, "comment", 15, 600);
   const feeling = await visibleFeeling(ctx);
   if (!feeling.allow_replies) throw new ApiError(403, "The writer only wanted to be heard, so replies are off.");
-  return { comment: await addComment(feeling.id, content) };
+
+  let thread: string | null = null;
+  if (body.reply_to !== undefined) {
+    thread = await findThread(feeling.id, requireId(body.reply_to));
+    if (!thread) throw new ApiError(404, "That comment is no longer here.");
+  }
+  return { comment: await addComment(feeling.id, content, thread) };
 });

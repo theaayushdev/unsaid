@@ -78,6 +78,10 @@ alter table public.comments
   add column if not exists hidden boolean not null default false,
   add column if not exists reviewed boolean not null default false;
 
+-- Set on replies. Always points at a top-level comment, so threads are one level deep.
+alter table public.comments
+  add column if not exists parent_id uuid references public.comments(id) on delete cascade;
+
 -- visitor is a keyed hash of a random cookie. Null on likes made before this.
 alter table public.likes add column if not exists visitor text;
 alter table public.comment_likes add column if not exists visitor text;
@@ -99,6 +103,7 @@ alter table public.comments add constraint comments_content_length
 create index if not exists feelings_feed_idx on public.feelings (created_at desc, id desc) where not hidden;
 create index if not exists feelings_recipient_idx on public.feelings (recipient_key, created_at desc) where not hidden;
 create index if not exists comments_thread_idx on public.comments (feeling_id, created_at);
+create index if not exists comments_parent_idx on public.comments (parent_id);
 create unique index if not exists likes_once_idx on public.likes (feeling_id, visitor);
 create unique index if not exists comment_likes_once_idx on public.comment_likes (comment_id, visitor);
 create unique index if not exists reports_feeling_once_idx on public.reports (feeling_id, reporter);
