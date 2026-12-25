@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Playfair_Display } from "next/font/google";
+import { Geist, Newsreader } from "next/font/google";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Analytics } from "@vercel/analytics/next";
@@ -8,7 +8,7 @@ import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
-const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"] });
+const newsreader = Newsreader({ variable: "--font-letter", subsets: ["latin"], axes: ["opsz"] });
 
 const title = "Unsaid | Anonymous Feelings";
 const description = "Write what you never said. No names. No judgments.";
@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = saved === "dark" || saved === "light" ? saved : undefined;
 
   return (
-    <html lang="en" data-theme={theme} suppressHydrationWarning className={`${geist.variable} ${playfair.variable}`}>
+    <html lang="en" data-theme={theme} suppressHydrationWarning className={`${geist.variable} ${newsreader.variable}`}>
       <body className="relative flex min-h-dvh flex-col font-sans">
         <ThemeToggle />
         <div className="flex-1">{children}</div>

@@ -43,12 +43,12 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 
 async function draw(canvas: HTMLCanvasElement, feeling: Feeling, theme: Theme) {
   const styles = getComputedStyle(document.documentElement);
-  const serif = `${styles.getPropertyValue("--font-playfair")}, Georgia, serif`;
+  const serif = `${styles.getPropertyValue("--font-letter")}, Georgia, serif`;
   const sans = `${styles.getPropertyValue("--font-geist")}, system-ui, sans-serif`;
   // Backup fonts that aren't installed reject here. The ones that did load are enough.
   await Promise.allSettled([
     document.fonts.load(`400 60px ${serif}`),
-    document.fonts.load(`700 60px ${serif}`),
+    document.fonts.load(`500 60px ${serif}`),
     document.fonts.load(`400 40px ${sans}`),
   ]);
 
@@ -84,7 +84,7 @@ async function draw(canvas: HTMLCanvasElement, feeling: Feeling, theme: Theme) {
   }
 
   ctx.fillStyle = colors.ink;
-  ctx.font = `700 64px ${serif}`;
+  ctx.font = `500 64px ${serif}`;
   ctx.fillText("Unsaid", MARGIN, HEIGHT - 270);
   ctx.fillStyle = colors.soft;
   ctx.font = `400 34px ${sans}`;
