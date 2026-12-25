@@ -11,7 +11,7 @@ import TimeAgo from "./TimeAgo";
 
 // Every item hangs off one line that runs down from whatever it answers.
 const BRANCH =
-  "relative pt-4 pl-9 before:absolute before:top-0 before:left-2 before:h-8 before:w-5 before:rounded-bl-xl before:border-b before:border-l before:border-soft/50 not-last:after:absolute not-last:after:top-5 not-last:after:bottom-0 not-last:after:left-2 not-last:after:border-l not-last:after:border-soft/50";
+  "relative pt-4 pl-7 sm:pl-9 before:absolute before:top-0 before:left-2 before:h-8 before:w-3.5 sm:before:w-5 before:rounded-bl-xl before:border-b before:border-l before:border-soft/50 not-last:after:absolute not-last:after:top-5 not-last:after:bottom-0 not-last:after:left-2 not-last:after:border-l not-last:after:border-soft/50";
 
 type Thread = { id: string; comment: Comment | null; replies: Comment[] };
 
@@ -75,7 +75,7 @@ export default function Comments({
   const item = (comment: Comment) => (
     <>
       <p className="leading-relaxed break-words whitespace-pre-wrap">{comment.content}</p>
-      <div className="flex items-center gap-1 text-sm text-soft">
+      <div className="flex flex-wrap items-center gap-x-1 text-sm text-soft">
         <TimeAgo iso={comment.created_at} />
         <LikeButton type="comment" item={comment} onChange={(state) => update(comment.id, state)} />
         {open && (

@@ -23,7 +23,7 @@ export default function FeelingCard({
   const long = isLong(feeling.content);
 
   return (
-    <article className="flex flex-col rounded-2xl border border-line bg-card p-6">
+    <article className="flex flex-col rounded-2xl border border-line bg-card p-5 sm:p-6">
       <p className="mb-4 text-sm text-soft">
         <TimeAgo iso={feeling.created_at} />
         {feeling.mood && ` · ${feeling.mood}`}
@@ -33,7 +33,7 @@ export default function FeelingCard({
         <button
           type="button"
           onClick={() => onRecipient(feeling.recipient!)}
-          className="link mb-2 max-w-full self-start text-left text-soft break-words"
+          className="link py-2 -mt-2 max-w-full self-start text-left text-soft break-words"
         >
           To {feeling.recipient}
         </button>
@@ -44,12 +44,12 @@ export default function FeelingCard({
         {feeling.content}
       </p>
       {long && (
-        <button type="button" onClick={onOpen} className="link mt-2 self-start text-sm">
+        <button type="button" onClick={onOpen} className="link py-2.5 self-start text-sm">
           Read all of it
         </button>
       )}
 
-      <div className="mt-auto -mx-2 -mb-3 flex items-center pt-5 text-sm text-soft">
+      <div className="mt-auto -mx-2 -mb-3 flex flex-wrap items-center pt-5 text-sm text-soft">
         <LikeButton type="feeling" item={feeling} onChange={onUpdate} />
         {(feeling.allow_replies || feeling.comment_count > 0) && (
           <button

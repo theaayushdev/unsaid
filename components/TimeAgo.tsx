@@ -19,7 +19,7 @@ function describe(iso: string): string {
 
 export default function TimeAgo({ iso }: { iso: string }) {
   return (
-    <time dateTime={iso} suppressHydrationWarning>
+    <time dateTime={iso} className="whitespace-nowrap" suppressHydrationWarning>
       {describe(iso)}
     </time>
   );

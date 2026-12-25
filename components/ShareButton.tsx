@@ -151,14 +151,14 @@ function SharePanel({ feeling, onClose }: { feeling: Feeling; onClose: () => voi
 
   return (
     <Dialog label="Share" onClose={onClose} className="max-w-md">
-      <div className="max-h-[90dvh] space-y-4 overflow-y-auto p-6">
+      <div className="max-h-[90dvh] space-y-4 overflow-y-auto p-4 sm:p-6">
         <canvas
           ref={canvas}
           width={WIDTH}
           height={HEIGHT}
           role="img"
           aria-label="Preview of the image"
-          className="mx-auto h-[52dvh] w-auto rounded-lg border border-line"
+          className="mx-auto max-h-[52dvh] max-w-full rounded-lg border border-line"
         />
         <div role="group" aria-label="Image colour" className="flex justify-center gap-2">
           {(Object.keys(THEMES) as Theme[]).map((name) => (

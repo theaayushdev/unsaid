@@ -193,14 +193,14 @@ export default function Composer({ onRelease }: { onRelease: (feeling: Feeling, 
               onChange={(event) => {
                 if (event.target.value) setOpenOn(event.target.value);
               }}
-              className="min-h-10 rounded-full border border-line bg-card px-4"
+              className="min-h-10 max-w-full rounded-full border text-base border-line bg-card px-4"
             />
           )}
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-3 text-sm">
-        <span id="space-left" className={`mr-auto tabular-nums ${remaining < 0 ? "text-felt" : "text-soft"}`}>
+      <div className="flex flex-wrap items-center justify-end gap-2 text-sm sm:gap-3">
+        <span id="space-left" className={`mr-auto whitespace-nowrap tabular-nums ${remaining < 0 ? "text-felt" : "text-soft"}`}>
           {remaining < 0 ? `${-remaining} too many` : `${remaining} left`}
         </span>
         {empty && draft ? (
