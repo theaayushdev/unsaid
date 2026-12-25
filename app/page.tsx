@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabaseBrowser";
 import LikeButton from "@/components/LikeButton";
 import CommentButton from "@/components/CommentButton";
-import { containsProfanity, canPost, recordPost } from "@/lib/safety";
+import { containsProfanity, canPost, recordPost, MAX_CONFESSIONS } from "@/lib/safety";
 
 type MoodTag = "Unsaid" | "Missing" | "Letting go" | "Gratitude" | "Uncertain";
 
@@ -82,6 +82,12 @@ export default function HomePage() {
   const [savedDraft, setSavedDraft] = useState<string | null>(null);
   const [randomId, setRandomId] = useState<string | null>(null);
   const [isLoadingFeed, setIsLoadingFeed] = useState(true);
+  const [hasReachedLimit, setHasReachedLimit] = useState(false);
+
+  useEffect(() => {
+    const { countReached } = canPost("confession");
+    setHasReachedLimit(!!countReached);
+  }, []);
 
   const remaining = MAX_CHARACTERS - text.length;
   const isOverLimit = remaining < 0;
@@ -102,9 +108,13 @@ export default function HomePage() {
       return;
     }
 
-    const { allowed, remainingSeconds } = canPost("confession");
+    const { allowed, remainingSeconds, countReached } = canPost("confession");
     if (!allowed) {
-      alert(`Please wait ${remainingSeconds} seconds before releasing another thought.`);
+      if (countReached) {
+        alert(`You have reached the limit of ${MAX_CONFESSIONS} confessions. Thank you for sharing your thoughts.`);
+      } else {
+        alert(`Please wait ${remainingSeconds} seconds before releasing another thought.`);
+      }
       return;
     }
 
@@ -155,6 +165,7 @@ export default function HomePage() {
       setText("");
       setIsSubmitting(false);
       recordPost("confession");
+      setHasReachedLimit(canPost("confession").countReached || false);
     } catch (error) {
       console.error("Network error while releasing", error);
       setIsSubmitting(false);
@@ -348,7 +359,11 @@ export default function HomePage() {
               <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
                 <div className="space-y-1 text-sm sm:text-base text-neutral-600 font-medium leading-relaxed">
                   <p id="character-count">
-                    {remaining >= 0
+                    {hasReachedLimit ? (
+                      <span className="text-rose-600 font-semibold italic">
+                        You have released {MAX_CONFESSIONS} confessions. Thank you for sharing your heart.
+                      </span>
+                    ) : remaining >= 0
                       ? `${remaining} characters of space left. Take only what you need.`
                       : `You have said enough. You can gently remove ${Math.abs(remaining) > 1
                         ? `${Math.abs(remaining)} characters`
@@ -379,16 +394,18 @@ export default function HomePage() {
 
                 <button
                   type="submit"
-                  disabled={isEmpty || isOverLimit || isSubmitting}
+                  disabled={isEmpty || isOverLimit || isSubmitting || hasReachedLimit}
                   className="inline-flex items-center justify-center rounded-full border border-neutral-900 bg-neutral-900 px-6 py-2.5 text-sm font-medium text-neutral-50 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-600 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-50 disabled:cursor-not-allowed disabled:bg-neutral-300 hover:bg-neutral-800"
                 >
-                  {isDraftMode
-                    ? isSubmitting
-                      ? "Saving draft…"
-                      : "Save quietly"
-                    : isSubmitting
-                      ? "Releasing…"
-                      : "Release"}
+                  {hasReachedLimit ? "Limit reached" : (
+                    isDraftMode
+                      ? isSubmitting
+                        ? "Saving draft…"
+                        : "Save quietly"
+                      : isSubmitting
+                        ? "Releasing…"
+                        : "Release"
+                  )}
                 </button>
               </div>
             </form>
