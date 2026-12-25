@@ -10,12 +10,14 @@ const isLong = (text: string) => text.length > 260 || text.split("\n").length > 
 export default function FeelingCard({
   feeling,
   onOpen,
+  onComments,
   onUpdate,
   onRecipient,
   onTakeBack,
 }: {
   feeling: Feeling;
   onOpen: () => void;
+  onComments: () => void;
   onUpdate: (changes: Partial<Feeling>) => void;
   onRecipient: (recipient: string) => void;
   onTakeBack?: () => void;
@@ -56,7 +58,7 @@ export default function FeelingCard({
         {(feeling.allow_replies || feeling.comment_count > 0) && (
           <button
             type="button"
-            onClick={onOpen}
+            onClick={onComments}
             aria-label={`Open comments. ${feeling.comment_count} so far`}
             className="inline-flex min-h-10 items-center gap-1.5 px-2 tabular-nums hover:text-ink"
           >
