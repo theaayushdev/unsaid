@@ -33,7 +33,7 @@ export function AdminLogin() {
 
   return (
     <form onSubmit={submit} className="mx-auto mt-20 max-w-sm space-y-4">
-      <h1 className="font-serif text-3xl font-medium">Admin</h1>
+      <h1 className="text-3xl font-medium">Admin</h1>
       <label className="block">
         <span className="mb-1 block text-sm text-soft">Password</span>
         <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="field" />
@@ -89,7 +89,7 @@ export default function AdminPanel() {
   return (
     <>
       <header className="flex items-center justify-between">
-        <h1 className="font-serif text-3xl font-medium">Admin</h1>
+        <h1 className="text-3xl font-medium">Admin</h1>
         <button type="button" onClick={signOut} className="btn">Sign out</button>
       </header>
 

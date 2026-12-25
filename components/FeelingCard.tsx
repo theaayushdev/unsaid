@@ -39,7 +39,7 @@ export default function FeelingCard({
         </button>
       )}
       <p
-        className={`font-serif text-xl leading-relaxed break-words whitespace-pre-wrap ${long ? "line-clamp-[9]" : ""}`}
+        className={`text-lg leading-relaxed break-words whitespace-pre-wrap ${long ? "line-clamp-[9]" : ""}`}
       >
         {feeling.content}
       </p>
