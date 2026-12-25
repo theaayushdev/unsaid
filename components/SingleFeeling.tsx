@@ -12,7 +12,7 @@ export default function SingleFeeling({ feeling: initial }: { feeling: Feeling }
       <FeelingText feeling={feeling} />
       <FeelingMeta feeling={feeling} onLike={(state) => setFeeling((f) => ({ ...f, ...state }))} />
       <hr className="border-line" />
-      <Echoes feelingId={feeling.id} />
+      <Echoes feelingId={feeling.id} open={feeling.allow_replies} />
     </article>
   );
 }

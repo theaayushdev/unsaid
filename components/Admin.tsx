@@ -123,6 +123,7 @@ export default function AdminPanel() {
               {[
                 item.type === "feeling" ? "Post" : "Comment",
                 new Date(item.created_at).toLocaleString(),
+                new Date(item.created_at) > new Date() && "Sealed until then",
                 item.hidden && "Hidden",
                 item.reviewed && "Approved",
               ].filter(Boolean).join(" · ")}

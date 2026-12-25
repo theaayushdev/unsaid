@@ -5,13 +5,17 @@ import Dialog from "./Dialog";
 import Echoes from "./Echoes";
 import LikeButton, { type LikeState } from "./LikeButton";
 import ReportButton from "./ReportButton";
+import ShareButton from "./ShareButton";
 import TimeAgo from "./TimeAgo";
 
 export function FeelingText({ feeling }: { feeling: Feeling }) {
   return (
-    <p className={`leading-relaxed break-words whitespace-pre-wrap font-serif ${feeling.content.length > 300 ? "text-lg" : "text-2xl"}`}>
-      {feeling.content}
-    </p>
+    <div>
+      {feeling.recipient && <p className="mb-3 break-words text-soft">To {feeling.recipient}</p>}
+      <p className={`leading-relaxed break-words whitespace-pre-wrap font-serif ${feeling.content.length > 300 ? "text-lg" : "text-2xl"}`}>
+        {feeling.content}
+      </p>
+    </div>
   );
 }
 
@@ -22,6 +26,7 @@ export function FeelingMeta({ feeling, onLike }: { feeling: Feeling; onLike: (st
         <TimeAgo iso={feeling.created_at} />
         {feeling.mood && ` · ${feeling.mood}`}
       </span>
+      <ShareButton feeling={feeling} />
       <ReportButton type="feeling" id={feeling.id} />
       <LikeButton type="feeling" item={feeling} onChange={onLike} />
     </div>
@@ -50,7 +55,7 @@ export default function FeelingDialog({
           <FeelingText feeling={feeling} />
           <FeelingMeta feeling={feeling} onLike={onUpdate} />
           <hr className="border-line" />
-          <Echoes key={feeling.id} feelingId={feeling.id} onCount={(comment_count) => onUpdate({ comment_count })} />
+          <Echoes key={feeling.id} feelingId={feeling.id} open={feeling.allow_replies} onCount={(comment_count) => onUpdate({ comment_count })} />
         </div>
       </div>
     </Dialog>

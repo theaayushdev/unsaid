@@ -59,7 +59,19 @@ alter table public.feelings
   add column if not exists like_count integer not null default 0,
   add column if not exists comment_count integer not null default 0,
   add column if not exists hidden boolean not null default false,
-  add column if not exists reviewed boolean not null default false;
+  add column if not exists reviewed boolean not null default false,
+  add column if not exists recipient text,
+  add column if not exists allow_replies boolean not null default true,
+  add column if not exists owner_hash text;
+
+-- Lets people browse everything addressed to the same person, however it was typed.
+alter table public.feelings
+  add column if not exists recipient_key text generated always as (lower(recipient)) stored;
+
+comment on column public.feelings.created_at is
+  'When the post becomes public. A future date means it is sealed until then.';
+comment on column public.feelings.owner_hash is
+  'Hash of the random token in the writer''s private link. Says nothing about who they are.';
 
 alter table public.comments
   add column if not exists like_count integer not null default 0,
@@ -76,11 +88,16 @@ alter table public.feelings drop constraint if exists feelings_content_length;
 alter table public.feelings add constraint feelings_content_length
   check (char_length(trim(content)) >= 1 and char_length(content) <= 800);
 
+alter table public.feelings drop constraint if exists feelings_recipient_length;
+alter table public.feelings add constraint feelings_recipient_length
+  check (char_length(recipient) between 1 and 40);
+
 alter table public.comments drop constraint if exists comments_content_length;
 alter table public.comments add constraint comments_content_length
   check (char_length(trim(content)) >= 1 and char_length(content) <= 500);
 
 create index if not exists feelings_feed_idx on public.feelings (created_at desc, id desc) where not hidden;
+create index if not exists feelings_recipient_idx on public.feelings (recipient_key, created_at desc) where not hidden;
 create index if not exists comments_thread_idx on public.comments (feeling_id, created_at);
 create unique index if not exists likes_once_idx on public.likes (feeling_id, visitor);
 create unique index if not exists comment_likes_once_idx on public.comment_likes (comment_id, visitor);
@@ -185,7 +202,7 @@ end $$;
 
 create or replace function public.random_feeling()
 returns setof public.feelings language sql volatile set search_path = '' as $$
-  select * from public.feelings where not hidden order by random() limit 1;
+  select * from public.feelings where not hidden and created_at <= now() order by random() limit 1;
 $$;
 
 -- 5. Lock everything down ---------------------------------------------------
@@ -234,3 +251,6 @@ begin
 end $$;
 
 commit;
+
+-- Tell the API about new columns straight away.
+notify pgrst, 'reload schema';

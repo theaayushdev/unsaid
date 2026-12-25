@@ -1,5 +1,5 @@
 import "server-only";
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { db } from "./db";
@@ -142,10 +142,23 @@ export async function ensureVisitor(): Promise<string> {
   return sign("visitor", id);
 }
 
-/** Lets the writer take a post back, without storing who wrote it. */
-export const ownerToken = (id: string) => sign("owner", id);
-export const isOwner = (id: string, token: unknown) =>
-  typeof token === "string" && sameText(token, ownerToken(id));
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+/** A random secret for the writer's private link. Only its hash is stored. */
+export function newOwnerToken() {
+  const token = randomBytes(24).toString("base64url");
+  return { token, hash: hashToken(token) };
+}
+
+export async function requireOwner(id: string, token: unknown) {
+  const row = unwrap(
+    await db().from("feelings").select("owner_hash").eq("id", id).maybeSingle(),
+  ) as { owner_hash: string | null } | null;
+  if (!row) throw new ApiError(404, "This is no longer here.");
+  if (typeof token !== "string" || !row.owner_hash || !sameText(hashToken(token), row.owner_hash)) {
+    throw new ApiError(403, "This private link isn’t valid.");
+  }
+}
 
 // --- Admin ------------------------------------------------------------------
 

@@ -9,9 +9,10 @@ import FeelingDialog from "./FeelingDialog";
 
 const POLL_MS = 60_000;
 
-const feedPath = (mood: string | null, cursor?: string | null) => {
-  const params = new URLSearchParams();
-  if (mood) params.set("mood", mood);
+type Filter = { mood?: string; to?: string; sort?: "felt" };
+
+const feedPath = (filter: Filter, cursor?: string | null) => {
+  const params = new URLSearchParams(filter);
   if (cursor) params.set("cursor", cursor);
   return `feelings?${params}`;
 };
@@ -24,7 +25,8 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
   const [failed, setFailed] = useState(!initial);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [mood, setMood] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>({});
+  const feedTop = useRef<HTMLElement>(null);
   const [fresh, setFresh] = useState<Feeling[]>([]);
   const [quiet, setQuiet] = useState(false);
   const [open, setOpen] = useState<{ feeling: Feeling; random: boolean } | null>(null);
@@ -32,12 +34,12 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
   const [tokens, setTokens] = useState<Record<string, string>>({});
   const request = useRef(0);
 
-  const load = async (nextMood: string | null, cursor: string | null = null) => {
+  const load = async (nextFilter: Filter, cursor: string | null = null) => {
     const current = ++request.current;
     setLoading(true);
     setError("");
     try {
-      const page = await api<FeedPage>(feedPath(nextMood, cursor));
+      const page = await api<FeedPage>(feedPath(nextFilter, cursor));
       if (current !== request.current) return; // a newer request replaced this one
       setFeelings((all) => (cursor ? withoutRepeats([...all, ...page.feelings]) : page.feelings));
       setNext(page.next);
@@ -57,11 +59,11 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
 
   // Looks for new posts while the page is visible, and offers them without moving the feed.
   useEffect(() => {
-    if (quiet || failed) return;
+    if (quiet || failed || filter.sort) return;
     let cancelled = false;
     const timer = setInterval(async () => {
       if (document.hidden) return;
-      const page = await api<FeedPage>(feedPath(mood)).catch(() => null);
+      const page = await api<FeedPage>(feedPath(filter)).catch(() => null);
       if (!page || cancelled) return;
       const newest = feelings[0]?.created_at ?? "";
       const known = new Set(feelings.map((f) => f.id));
@@ -71,7 +73,7 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [feelings, mood, quiet, failed]);
+  }, [feelings, filter, quiet, failed]);
 
   const update = (id: string, changes: Partial<Feeling>) => {
     setFeelings((all) => all.map((f) => (f.id === id ? { ...f, ...changes } : f)));
@@ -100,11 +102,21 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
     }
   };
 
-  const chooseMood = (value: string | null) => {
-    if (value === mood) return;
-    setMood(value);
+  const show = (value: Filter) => {
+    setFilter(value);
     void load(value);
   };
+
+  const showRecipient = (to: string) => {
+    show({ to });
+    feedTop.current?.scrollIntoView();
+  };
+
+  const filters: { label: string; value: Filter; active: boolean }[] = [
+    { label: "All", value: {}, active: !filter.mood && !filter.to && !filter.sort },
+    { label: "Most felt", value: { sort: "felt" }, active: filter.sort === "felt" },
+    ...MOODS.map((mood) => ({ label: mood, value: { mood }, active: filter.mood === mood })),
+  ];
 
   return (
     <main className="mx-auto max-w-6xl px-4">
@@ -130,25 +142,32 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
       {error && <p role="alert" className="mt-8 text-center text-felt">{error}</p>}
 
       {!quiet && (
-        <section aria-label="Recently released feelings" className="mt-20">
+        <section ref={feedTop} aria-label="Released feelings" className="mt-20 scroll-mt-6">
           <h2 className="text-center font-serif text-3xl font-bold tracking-tight sm:text-4xl">Unsaid, now spoken</h2>
           <p className="mx-auto mt-3 max-w-md text-center text-soft">
             Quiet confessions from people you will never meet, but somehow know.
           </p>
 
-          <div role="group" aria-label="Filter by mood" className="mt-6 mb-8 flex flex-wrap justify-center gap-2">
-            {[null, ...MOODS].map((tag) => (
+          <div role="group" aria-label="Choose what to read" className="mt-6 mb-8 flex flex-wrap justify-center gap-2">
+            {filters.map(({ label, value, active }) => (
               <button
-                key={tag ?? "all"}
+                key={label}
                 type="button"
-                aria-pressed={mood === tag}
-                onClick={() => chooseMood(tag)}
-                className={`btn ${mood === tag ? "btn-primary" : ""}`}
+                aria-pressed={active}
+                onClick={() => show(value)}
+                className={`btn ${active ? "btn-primary" : ""}`}
               >
-                {tag ?? "All"}
+                {label}
               </button>
             ))}
           </div>
+
+          {filter.to && (
+            <p className="mb-8 text-center font-serif text-2xl break-words">
+              Everything said to {filter.to}
+            </p>
+          )}
+          {filter.sort && <p className="mb-8 text-center text-soft">What people felt most in the last 30 days.</p>}
 
           {fresh.length > 0 && (
             <div className="mb-6 text-center">
@@ -168,7 +187,7 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
           {failed ? (
             <div className="py-12 text-center">
               <p className="text-soft">We can’t reach what others have shared right now.</p>
-              <button type="button" onClick={() => load(mood)} disabled={loading} className="btn mt-4">
+              <button type="button" onClick={() => load(filter)} disabled={loading} className="btn mt-4">
                 {loading ? "Trying…" : "Try again"}
               </button>
             </div>
@@ -184,6 +203,7 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
                   feeling={feeling}
                   onOpen={() => setOpen({ feeling, random: false })}
                   onUpdate={(changes) => update(feeling.id, changes)}
+                  onRecipient={showRecipient}
                   onTakeBack={tokens[feeling.id] ? () => takeBack(feeling.id) : undefined}
                 />
               ))}
@@ -192,7 +212,7 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
 
           {next && !failed && (
             <div className="mt-10 text-center">
-              <button type="button" onClick={() => load(mood, next)} disabled={loading} className="btn px-6">
+              <button type="button" onClick={() => load(filter, next)} disabled={loading} className="btn px-6">
                 {loading ? "Loading…" : "Read more"}
               </button>
             </div>
