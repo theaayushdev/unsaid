@@ -5,11 +5,32 @@ import { api, messageOf } from "@/lib/client";
 import { mentionsCrisis } from "@/lib/safety";
 import { MAX_COMMENT, type Comment } from "@/lib/types";
 import CareNote from "./CareNote";
-import LikeButton from "./LikeButton";
+import LikeButton, { type LikeState } from "./LikeButton";
 import ReportButton from "./ReportButton";
 import TimeAgo from "./TimeAgo";
 
-/** The replies to one feeling, and the form to add one. */
+// Every item hangs off one line that runs down from whatever it answers.
+const BRANCH =
+  "relative pt-4 pl-9 before:absolute before:top-0 before:left-2 before:h-8 before:w-5 before:rounded-bl-xl before:border-b before:border-l before:border-soft/50 not-last:after:absolute not-last:after:top-5 not-last:after:bottom-0 not-last:after:left-2 not-last:after:border-l not-last:after:border-soft/50";
+
+type Thread = { id: string; comment: Comment | null; replies: Comment[] };
+
+/** Groups replies under their comment. The comment is null when it was hidden or removed. */
+function toThreads(comments: Comment[]): Thread[] {
+  const threads = new Map<string, Thread>();
+  const threadOf = (id: string) => {
+    const thread = threads.get(id) ?? { id, comment: null, replies: [] };
+    threads.set(id, thread);
+    return thread;
+  };
+  for (const comment of comments) {
+    if (comment.parent_id) threadOf(comment.parent_id).replies.push(comment);
+    else threadOf(comment.id).comment = comment;
+  }
+  return [...threads.values()];
+}
+
+/** The comments on one feeling, their replies, and the forms to add to them. */
 export default function Comments({
   feelingId,
   open,
@@ -21,9 +42,7 @@ export default function Comments({
 }) {
   const [comments, setComments] = useState<Comment[] | null>(null);
   const [loadError, setLoadError] = useState("");
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const path = `feelings/${feelingId}/comments`;
 
   const load = useCallback(
@@ -42,22 +61,40 @@ export default function Comments({
     void load();
   }, [load]);
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!text.trim() || sending) return;
-    setSending(true);
-    setError("");
-    try {
-      const { comment } = await api<{ comment: Comment }>(path, "POST", { content: text });
-      const next = [...(comments ?? []), comment];
-      setComments(next);
-      onCount?.(next.length);
-      setText("");
-    } catch (cause) {
-      setError(messageOf(cause));
-    }
-    setSending(false);
+  const send = async (content: string, replyTo?: string) => {
+    const { comment } = await api<{ comment: Comment }>(path, "POST", { content, reply_to: replyTo });
+    const next = [...(comments ?? []), comment];
+    setComments(next);
+    onCount?.(next.length);
+    setReplyingTo(null);
   };
+
+  const update = (id: string, state: LikeState) =>
+    setComments((all) => all && all.map((c) => (c.id === id ? { ...c, ...state } : c)));
+
+  const item = (comment: Comment) => (
+    <>
+      <p className="leading-relaxed break-words whitespace-pre-wrap">{comment.content}</p>
+      <div className="flex items-center gap-1 text-sm text-soft">
+        <TimeAgo iso={comment.created_at} />
+        <LikeButton type="comment" item={comment} onChange={(state) => update(comment.id, state)} />
+        {open && (
+          <button
+            type="button"
+            aria-expanded={replyingTo === comment.id}
+            onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}
+            className="min-h-10 px-2 hover:text-ink"
+          >
+            Reply
+          </button>
+        )}
+        <ReportButton type="comment" id={comment.id} />
+      </div>
+      {replyingTo === comment.id && (
+        <CommentForm label="Write a reply" button="Reply" autoFocus onSend={(text) => send(text, comment.id)} />
+      )}
+    </>
+  );
 
   return (
     <section aria-label="Comments">
@@ -72,64 +109,93 @@ export default function Comments({
         </p>
       ) : !comments ? (
         <p role="status" className="mt-3 text-soft">
-          Listening…
+          Loading…
         </p>
       ) : comments.length === 0 ? (
         open && <p className="mt-3 text-soft">No comments yet.</p>
       ) : (
         <ul>
-          {comments.map((comment) => (
-            // Each comment hangs off one line that runs down from the heading.
-            <li
-              key={comment.id}
-              className="relative pt-4 pl-9 before:absolute before:top-0 before:left-2 before:h-8 before:w-5 before:rounded-bl-xl before:border-b before:border-l before:border-soft/50 not-last:after:absolute not-last:after:top-5 not-last:after:bottom-0 not-last:after:left-2 not-last:after:border-l not-last:after:border-soft/50"
-            >
-              <p className="leading-relaxed break-words whitespace-pre-wrap">{comment.content}</p>
-              <div className="flex items-center gap-1 text-sm text-soft">
-                <TimeAgo iso={comment.created_at} />
-                <LikeButton
-                  type="comment"
-                  item={comment}
-                  onChange={(state) =>
-                    setComments((all) => all && all.map((c) => (c.id === comment.id ? { ...c, ...state } : c)))
-                  }
-                />
-                <ReportButton type="comment" id={comment.id} />
-              </div>
+          {toThreads(comments).map(({ id, comment, replies }) => (
+            <li key={id} className={BRANCH}>
+              {comment ? item(comment) : <p className="text-soft">This comment was removed.</p>}
+              {replies.length > 0 && (
+                <ul>
+                  {replies.map((reply) => (
+                    <li key={reply.id} className={BRANCH}>
+                      {item(reply)}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      {!open && <p className="mt-3 text-soft">The writer only wanted to be heard, so replies are off.</p>}
-      {open && (
-        <form onSubmit={submit} className="mt-5 space-y-3">
-          <label htmlFor={`comment-${feelingId}`} className="sr-only">
-            Your comment
-          </label>
-          <textarea
-            id={`comment-${feelingId}`}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder="Write a comment"
-            rows={2}
-            maxLength={MAX_COMMENT}
-            className="field"
-          />
-          {mentionsCrisis(text) && <CareNote />}
-          {error && (
-            <p role="alert" className="text-sm text-felt">
-              {error}
-            </p>
-          )}
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-soft tabular-nums">{text && `${MAX_COMMENT - text.length} left`}</span>
-            <button type="submit" disabled={!text.trim() || sending} className="btn btn-primary">
-              {sending ? "Sending…" : "Comment"}
-            </button>
-          </div>
-        </form>
+      {open ? (
+        <div className="mt-5">
+          <CommentForm label="Write a comment" button="Comment" onSend={(text) => send(text)} />
+        </div>
+      ) : (
+        <p className="mt-3 text-soft">The writer only wanted to be heard, so replies are off.</p>
       )}
     </section>
+  );
+}
+
+function CommentForm({
+  label,
+  button,
+  autoFocus,
+  onSend,
+}: {
+  label: string;
+  button: string;
+  autoFocus?: boolean;
+  onSend: (text: string) => Promise<void>;
+}) {
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!text.trim() || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      await onSend(text);
+      setText("");
+    } catch (cause) {
+      setError(messageOf(cause));
+    }
+    setSending(false);
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      <textarea
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        aria-label={label}
+        placeholder={label}
+        autoFocus={autoFocus}
+        rows={2}
+        maxLength={MAX_COMMENT}
+        className="field"
+      />
+      {mentionsCrisis(text) && <CareNote />}
+      {error && (
+        <p role="alert" className="text-sm text-felt">
+          {error}
+        </p>
+      )}
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-soft tabular-nums">{text && `${MAX_COMMENT - text.length} left`}</span>
+        <button type="submit" disabled={!text.trim() || sending} className="btn btn-primary">
+          {sending ? "Sending…" : button}
+        </button>
+      </div>
+    </form>
   );
 }

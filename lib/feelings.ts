@@ -5,7 +5,7 @@ import { MOODS, type Comment, type FeedPage, type Feeling, type OwnFeeling } fro
 
 const PAGE_SIZE = 24;
 const FEELING = "id, content, mood, recipient, allow_replies, created_at, like_count, comment_count";
-const COMMENT = "id, content, created_at, like_count";
+const COMMENT = "id, parent_id, content, created_at, like_count";
 const TIMESTAMP = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|\+00:00)$/;
 
 const now = () => new Date().toISOString();
@@ -143,9 +143,27 @@ export async function getComments(feelingId: string): Promise<Comment[]> {
   return rows.map((row) => ({ ...row, liked: liked.has(row.id) }));
 }
 
-export async function addComment(feelingId: string, content: string): Promise<Comment> {
+/** The top-level comment a reply belongs under, or null if it can't be replied to. */
+export async function findThread(feelingId: string, commentId: string): Promise<string | null> {
   const row = unwrap(
-    await db().from("comments").insert({ feeling_id: feelingId, content }).select(COMMENT).single(),
+    await db()
+      .from("comments")
+      .select("id, parent_id")
+      .eq("id", commentId)
+      .eq("feeling_id", feelingId)
+      .eq("hidden", false)
+      .maybeSingle(),
+  ) as { id: string; parent_id: string | null } | null;
+  return row && (row.parent_id ?? row.id);
+}
+
+export async function addComment(
+  feelingId: string,
+  content: string,
+  parentId: string | null,
+): Promise<Comment> {
+  const row = unwrap(
+    await db().from("comments").insert({ feeling_id: feelingId, content, parent_id: parentId }).select(COMMENT).single(),
   ) as Row<Comment>;
   return { ...row, liked: false };
 }

@@ -26,6 +26,7 @@ export type Feeling = {
 
 export type Comment = {
   id: string;
+  parent_id: string | null;
   content: string;
   created_at: string;
   like_count: number;
