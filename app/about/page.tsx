@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="font-serif text-2xl font-bold">{title}</h2>
+      <h2 className="font-serif text-2xl font-medium">{title}</h2>
       <div className="mt-3 space-y-3 leading-relaxed text-soft [&_strong]:font-medium [&_strong]:text-ink">
         {children}
       </div>
@@ -20,8 +20,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function AboutPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <Link href="/" className="font-serif text-2xl font-bold">Unsaid</Link>
-      <h1 className="mt-10 font-serif text-4xl font-bold tracking-tight">Privacy and rules</h1>
+      <Link href="/" className="font-serif text-2xl font-medium">Unsaid</Link>
+      <h1 className="mt-10 font-serif text-4xl font-medium tracking-tight">Privacy and rules</h1>
 
       <Section title="What is public">
         <p>Everything you release, and every reply, can be read by anyone. Leave out anything that could identify you or someone else, including full names in the “To” line.</p>

@@ -120,7 +120,7 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
   return (
     <main className="mx-auto max-w-6xl px-4">
       <header className="pt-16 pb-8 text-center sm:pt-24">
-        <h1 className="font-serif text-6xl font-bold tracking-tighter sm:text-8xl">Unsaid</h1>
+        <h1 className="font-serif text-6xl font-medium tracking-tighter sm:text-8xl">Unsaid</h1>
         <p className="mt-4 text-lg text-soft">Write what you never said. No names. No judgments.</p>
       </header>
 
@@ -139,7 +139,7 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
       )}
 
       <section ref={feedTop} aria-label="Released feelings" className="mt-20 scroll-mt-6">
-        <h2 className="text-center font-serif text-3xl font-bold tracking-tight sm:text-4xl">Unsaid, now spoken</h2>
+        <h2 className="text-center font-serif text-3xl font-medium tracking-tight sm:text-4xl">Unsaid, now spoken</h2>
         <p className="mx-auto mt-3 max-w-md text-center text-soft">
           Quiet confessions from people you will never meet, but somehow know.
         </p>

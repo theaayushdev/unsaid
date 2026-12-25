@@ -56,7 +56,7 @@
   --color-wash: var(--wash);
   --color-felt: var(--felt);
   --font-sans: var(--font-geist), system-ui, sans-serif;
-  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-serif: var(--font-letter), Georgia, serif;
 }
 
 @layer base {
