@@ -5,7 +5,7 @@ import LikeButton from "./LikeButton";
 import ShareButton from "./ShareButton";
 import TimeAgo from "./TimeAgo";
 
-const isLong = (text: string) => text.length > 320 || text.split("\n").length > 9;
+const isLong = (text: string) => text.length > 260 || text.split("\n").length > 9;
 
 export default function FeelingCard({
   feeling,
@@ -23,22 +23,24 @@ export default function FeelingCard({
   const long = isLong(feeling.content);
 
   return (
-    <article className="flex flex-col rounded-2xl border-2 border-ink bg-card p-6 dark:border-line">
-      <div className="mb-4 flex justify-between gap-4 text-sm text-soft">
+    <article className="flex flex-col rounded-2xl border border-line bg-card p-6">
+      <p className="mb-4 text-sm text-soft">
         <TimeAgo iso={feeling.created_at} />
-        {feeling.mood && <span>{feeling.mood}</span>}
-      </div>
+        {feeling.mood && ` · ${feeling.mood}`}
+      </p>
 
       {feeling.recipient && (
         <button
           type="button"
           onClick={() => onRecipient(feeling.recipient!)}
-          className="link mb-2 max-w-full self-start text-left font-serif text-lg break-words"
+          className="link mb-2 max-w-full self-start text-left text-soft break-words"
         >
           To {feeling.recipient}
         </button>
       )}
-      <p className={`leading-relaxed break-words whitespace-pre-wrap ${long ? "line-clamp-[9]" : ""}`}>
+      <p
+        className={`font-serif text-xl leading-relaxed break-words whitespace-pre-wrap ${long ? "line-clamp-[9]" : ""}`}
+      >
         {feeling.content}
       </p>
       {long && (
@@ -65,7 +67,7 @@ export default function FeelingCard({
             >
               <path d="M4 5h16v11H10l-4 4v-4H4z" />
             </svg>
-            {feeling.comment_count}
+            {feeling.comment_count > 0 && feeling.comment_count}
           </button>
         )}
         <span className="ml-auto">

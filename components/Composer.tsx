@@ -54,6 +54,7 @@ export default function Composer({ onRelease }: { onRelease: (feeling: Feeling, 
   const [allowReplies, setAllowReplies] = useState(true);
   const [later, setLater] = useState(false);
   const [openOn, setOpenOn] = useState("");
+  const [showOptions, setShowOptions] = useState(false);
   const [released, setReleased] = useState<Released | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -87,6 +88,7 @@ export default function Composer({ onRelease }: { onRelease: (feeling: Feeling, 
       setAllowReplies(true);
       setLater(false);
       setOpenOn("");
+      setShowOptions(false);
       setReleased(data);
       if (data.sealed) {
         const day = new Date(data.feeling.created_at).toLocaleDateString("en-US", { dateStyle: "long" });
@@ -111,13 +113,13 @@ export default function Composer({ onRelease }: { onRelease: (feeling: Feeling, 
     }
   };
 
+  // Choices stay visible in words while the options are closed.
+  const chosen = [mood, !allowReplies && "no replies", later && "sealed"].filter(Boolean).join(", ");
+
   return (
-    <form onSubmit={submit} aria-label="Share what you are feeling" className="mx-auto max-w-2xl space-y-4">
-      <label htmlFor="feeling" className="sr-only">
-        What is on your heart?
-      </label>
+    <form onSubmit={submit} aria-label="Share what you are feeling" className="mx-auto max-w-2xl space-y-3">
       <div className="rounded-2xl border border-line bg-card focus-within:border-ink">
-        <div className="flex items-center gap-2 border-b border-line px-4 text-base">
+        <div className="flex items-center gap-1.5 px-5 pt-2 text-base">
           <label htmlFor="recipient" className="text-soft">
             To
           </label>
@@ -128,9 +130,12 @@ export default function Composer({ onRelease }: { onRelease: (feeling: Feeling, 
             maxLength={MAX_RECIPIENT}
             autoComplete="off"
             placeholder="someone"
-            className="min-h-12 w-full bg-transparent placeholder:text-soft focus:outline-none"
+            className="min-h-10 w-full bg-transparent placeholder:text-soft focus:outline-none"
           />
         </div>
+        <label htmlFor="feeling" className="sr-only">
+          What is on your heart?
+        </label>
         <textarea
           id="feeling"
           value={text}
@@ -139,28 +144,64 @@ export default function Composer({ onRelease }: { onRelease: (feeling: Feeling, 
             setNotice("");
           }}
           placeholder="If you whispered the truth into an empty room, what would you say?"
-          rows={6}
+          rows={5}
           aria-describedby="space-left"
-          className="field border-0"
+          className="block w-full resize-none bg-transparent px-5 pt-1 pb-4 font-serif text-xl leading-relaxed placeholder:text-soft focus:outline-none"
         />
       </div>
 
-      <fieldset className="flex flex-wrap items-center gap-2">
-        <legend className="mb-2 text-sm text-soft">Mood (optional)</legend>
-        {MOODS.map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            aria-pressed={mood === tag}
-            onClick={() => setMood(mood === tag ? null : tag)}
-            className={`btn ${mood === tag ? "btn-primary" : ""}`}
-          >
-            {tag}
-          </button>
-        ))}
-      </fieldset>
+      <div className="flex items-center gap-4 text-sm">
+        <button
+          type="button"
+          aria-expanded={showOptions}
+          aria-controls="options"
+          onClick={() => setShowOptions(!showOptions)}
+          className="min-h-10 text-left text-soft hover:text-ink"
+        >
+          Options{chosen && !showOptions && `: ${chosen}`}
+        </button>
+        <span className="ml-auto" />
+        {!empty && (
+          <>
+            <span id="space-left" className={`tabular-nums ${remaining < 0 ? "text-felt" : "text-soft"}`}>
+              {remaining}
+              <span className="sr-only"> characters left</span>
+            </span>
+            <button type="button" onClick={saveDraft} className="min-h-10 text-soft hover:text-ink">
+              Save draft
+            </button>
+          </>
+        )}
+        {empty && draft && (
+          <>
+            <button type="button" onClick={() => writeDraft(null)} className="min-h-10 text-soft hover:text-ink">
+              Discard draft
+            </button>
+            <button type="button" onClick={() => setText(draft)} className="min-h-10 text-soft hover:text-ink">
+              Resume draft
+            </button>
+          </>
+        )}
+        <button type="submit" disabled={empty || remaining < 0 || sending} className="btn btn-primary px-6">
+          {sending ? "One moment…" : later ? "Seal" : "Release"}
+        </button>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-x-6 text-sm">
+      <div id="options" hidden={!showOptions} className="space-y-1 rounded-2xl bg-wash px-5 py-3 text-sm">
+        <div role="group" aria-label="Mood" className="flex flex-wrap items-center gap-x-5">
+          <span className="text-soft">Mood</span>
+          {MOODS.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              aria-pressed={mood === tag}
+              onClick={() => setMood(mood === tag ? null : tag)}
+              className="tab"
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
         <label className="flex min-h-10 items-center gap-2">
           <input
             type="checkbox"
@@ -170,27 +211,35 @@ export default function Composer({ onRelease }: { onRelease: (feeling: Feeling, 
           />
           Let people reply
         </label>
-        <label className="flex min-h-10 items-center gap-2">
-          <input
-            type="checkbox"
-            checked={later}
-            onChange={(event) => setLater(event.target.checked)}
-            className="size-4 accent-ink"
-          />
-          Seal it until a later day
-        </label>
-        {later && (
-          <input
-            type="date"
-            required
-            aria-label="Open on"
-            value={openOn}
-            min={dayFromNow(1)}
-            max={dayFromNow(MAX_SEAL_YEARS * 365)}
-            onChange={(event) => setOpenOn(event.target.value)}
-            className="min-h-10 rounded-full border border-line bg-card px-4"
-          />
-        )}
+        <div className="flex flex-wrap items-center gap-x-4">
+          <label className="flex min-h-10 items-center gap-2">
+            <input
+              type="checkbox"
+              checked={later}
+              onChange={(event) => {
+                setLater(event.target.checked);
+                // A closed panel could hide a date that still needs filling in.
+                setOpenOn(event.target.checked ? dayFromNow(365) : "");
+              }}
+              className="size-4 accent-ink"
+            />
+            Seal it until a later day
+          </label>
+          {later && (
+            <input
+              type="date"
+              required
+              aria-label="Open on"
+              value={openOn}
+              min={dayFromNow(1)}
+              max={dayFromNow(MAX_SEAL_YEARS * 365)}
+              onChange={(event) => {
+                if (event.target.value) setOpenOn(event.target.value);
+              }}
+              className="min-h-10 rounded-full border border-line bg-card px-4"
+            />
+          )}
+        </div>
       </div>
 
       {(showCare || mentionsCrisis(text)) && <CareNote />}
@@ -203,31 +252,6 @@ export default function Composer({ onRelease }: { onRelease: (feeling: Feeling, 
         {notice}
       </p>
       {released && <PrivateLink key={released.feeling.id} id={released.feeling.id} token={released.token} />}
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p id="space-left" className={`text-sm tabular-nums ${remaining < 0 ? "text-felt" : "text-soft"}`}>
-          {remaining < 0 ? `${-remaining} characters too long` : `${remaining} characters left`}
-        </p>
-        <div className="flex gap-2">
-          {empty && draft ? (
-            <>
-              <button type="button" onClick={() => writeDraft(null)} className="btn">
-                Discard draft
-              </button>
-              <button type="button" onClick={() => setText(draft)} className="btn">
-                Resume draft
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={saveDraft} disabled={empty} className="btn">
-              Save draft
-            </button>
-          )}
-          <button type="submit" disabled={empty || remaining < 0 || sending} className="btn btn-primary px-6">
-            {sending ? "One moment…" : later ? "Seal" : "Release"}
-          </button>
-        </div>
-      </div>
     </form>
   );
 }

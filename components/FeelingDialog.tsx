@@ -45,8 +45,8 @@ export default function FeelingDialog({
   onAnother?: () => void;
 }) {
   return (
-    <Dialog label="One feeling and its echoes" onClose={onClose} className="max-w-2xl">
-      <div className="flex max-h-[90dvh] flex-col">
+    <Dialog label="One feeling and its echoes" onClose={onClose} className="max-w-2xl max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
+      <div className="flex max-h-[90dvh] flex-col max-sm:h-full max-sm:max-h-none">
         <div className="flex justify-end gap-2 border-b border-line p-3">
           {onAnother && <button type="button" onClick={onAnother} className="btn">Read another</button>}
           <button type="button" onClick={onClose} className="btn">Close</button>

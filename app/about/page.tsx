@@ -29,7 +29,7 @@ export default function AboutPage() {
 
       <Section title="What we store">
         <p><strong>Your words</strong>, who you addressed them to, the mood you chose and the time. We don’t ask for a name, email or account, and we don’t record who wrote a post.</p>
-        <p><strong>A random cookie</strong>, set the first time you mark something as felt. It lets you undo it and stops double counting.</p>
+        <p><strong>A random cookie</strong>, set the first time you mark something as felt. It lets you undo it and stops double counting. If you switch between light and dark, a second cookie remembers that.</p>
         <p><strong>A scrambled form of your network address</strong>, to limit spam. For posting it changes every day and is cleared after it expires. If you report something, one stays with the report until we review it.</p>
         <p>Drafts stay on your device. Our host, Vercel, handles the connection and gives us visit counts that don’t use cookies.</p>
       </Section>
