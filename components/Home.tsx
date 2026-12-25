@@ -28,7 +28,7 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
   const [filter, setFilter] = useState<Filter>({});
   const feedTop = useRef<HTMLElement>(null);
   const [fresh, setFresh] = useState<Feeling[]>([]);
-  const [open, setOpen] = useState<{ feeling: Feeling; random: boolean } | null>(null);
+  const [open, setOpen] = useState<{ feeling: Feeling; random?: boolean; comments?: boolean } | null>(null);
   // Kept in memory only, so a shared computer never shows who wrote what.
   const [tokens, setTokens] = useState<Record<string, string>>({});
   const request = useRef(0);
@@ -194,7 +194,8 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
               <FeelingCard
                 key={feeling.id}
                 feeling={feeling}
-                onOpen={() => setOpen({ feeling, random: false })}
+                onOpen={() => setOpen({ feeling })}
+                  onComments={() => setOpen({ feeling, comments: true })}
                 onUpdate={(changes) => update(feeling.id, changes)}
                 onRecipient={showRecipient}
                 onTakeBack={tokens[feeling.id] ? () => takeBack(feeling.id) : undefined}
@@ -215,6 +216,8 @@ export default function Home({ initial }: { initial: FeedPage | null }) {
       {open && (
         <FeelingDialog
           feeling={open.feeling}
+          comments={open.comments ?? false}
+          onComments={() => setOpen({ ...open, comments: true })}
           onClose={() => setOpen(null)}
           onUpdate={(changes) => update(open.feeling.id, changes)}
           onAnother={open.random ? readRandom : undefined}

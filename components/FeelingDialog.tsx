@@ -35,17 +35,22 @@ export function FeelingMeta({ feeling, onLike }: { feeling: Feeling; onLike: (st
 
 export default function FeelingDialog({
   feeling,
+  comments,
+  onComments,
   onClose,
   onUpdate,
   onAnother,
 }: {
   feeling: Feeling;
+  /** Whether the comments are showing. Otherwise only the writing is. */
+  comments: boolean;
+  onComments: () => void;
   onClose: () => void;
   onUpdate: (changes: Partial<Feeling>) => void;
   onAnother?: () => void;
 }) {
   return (
-    <Dialog label="One feeling and its comments" onClose={onClose} className="max-w-2xl">
+    <Dialog label={comments ? "One feeling and its comments" : "One feeling"} onClose={onClose} className="max-w-2xl">
       <div className="flex max-h-[90dvh] flex-col">
         <button
           type="button"
@@ -63,8 +68,18 @@ export default function FeelingDialog({
           </div>
           {onAnother && <button type="button" onClick={onAnother} className="btn">Read another</button>}
           <FeelingMeta feeling={feeling} onLike={onUpdate} />
-          <hr className="border-line" />
-          <Comments key={feeling.id} feelingId={feeling.id} open={feeling.allow_replies} onCount={(comment_count) => onUpdate({ comment_count })} />
+          {comments ? (
+            <>
+              <hr className="border-line" />
+              <Comments key={feeling.id} feelingId={feeling.id} open={feeling.allow_replies} onCount={(comment_count) => onUpdate({ comment_count })} />
+            </>
+          ) : (
+            (feeling.allow_replies || feeling.comment_count > 0) && (
+              <button type="button" onClick={onComments} className="link min-h-10 text-sm text-soft hover:text-ink">
+                {feeling.comment_count > 0 ? `See comments (${feeling.comment_count})` : "Write a comment"}
+              </button>
+            )
+          )}
         </div>
       </div>
     </Dialog>
