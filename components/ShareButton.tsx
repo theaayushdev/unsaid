@@ -43,13 +43,12 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 
 async function draw(canvas: HTMLCanvasElement, feeling: Feeling, theme: Theme) {
   const styles = getComputedStyle(document.documentElement);
-  const serif = `${styles.getPropertyValue("--font-letter")}, Georgia, serif`;
-  const sans = `${styles.getPropertyValue("--font-geist")}, system-ui, sans-serif`;
+  const family = `${styles.getPropertyValue("--font-google")}, system-ui, sans-serif`;
   // Backup fonts that aren't installed reject here. The ones that did load are enough.
   await Promise.allSettled([
-    document.fonts.load(`400 60px ${serif}`),
-    document.fonts.load(`500 60px ${serif}`),
-    document.fonts.load(`400 40px ${sans}`),
+    document.fonts.load(`400 60px ${family}`),
+    document.fonts.load(`500 60px ${family}`),
+    document.fonts.load(`400 40px ${family}`),
   ]);
 
   const ctx = canvas.getContext("2d");
@@ -67,7 +66,7 @@ async function draw(canvas: HTMLCanvasElement, feeling: Feeling, theme: Theme) {
   let size = 92;
   let lines: string[] = [];
   for (; size >= 26; size -= 3) {
-    ctx.font = `400 ${size}px ${serif}`;
+    ctx.font = `400 ${size}px ${family}`;
     lines = wrap(ctx, feeling.content, width);
     if (lines.length * size * 1.45 <= space) break;
   }
@@ -78,16 +77,16 @@ async function draw(canvas: HTMLCanvasElement, feeling: Feeling, theme: Theme) {
 
   if (feeling.recipient) {
     ctx.fillStyle = colors.soft;
-    ctx.font = `400 46px ${sans}`;
+    ctx.font = `400 46px ${family}`;
     wrap(ctx, `To ${feeling.recipient}`, width).slice(0, 2)
       .forEach((line, index) => ctx.fillText(line, MARGIN, start - 150 + index * 60));
   }
 
   ctx.fillStyle = colors.ink;
-  ctx.font = `500 64px ${serif}`;
+  ctx.font = `500 64px ${family}`;
   ctx.fillText("Unsaid", MARGIN, HEIGHT - 270);
   ctx.fillStyle = colors.soft;
-  ctx.font = `400 34px ${sans}`;
+  ctx.font = `400 34px ${family}`;
   ctx.fillText(location.host, MARGIN, HEIGHT - 180);
 }
 

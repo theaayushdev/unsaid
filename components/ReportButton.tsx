@@ -46,7 +46,7 @@ function ReportForm({ type, id, onClose }: { type: ItemType; id: string; onClose
         ) : (
           <form onSubmit={submit}>
             <fieldset>
-              <legend className="font-serif text-xl font-medium">What’s wrong with this?</legend>
+              <legend className="text-xl font-medium">What’s wrong with this?</legend>
               <div className="mt-3">
                 {REPORT_REASONS.map((option) => (
                   <label key={option} className="flex min-h-10 items-center gap-3">

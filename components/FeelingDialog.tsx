@@ -12,7 +12,7 @@ export function FeelingText({ feeling }: { feeling: Feeling }) {
   return (
     <div>
       {feeling.recipient && <p className="mb-3 break-words text-soft">To {feeling.recipient}</p>}
-      <p className={`leading-relaxed break-words whitespace-pre-wrap font-serif ${feeling.content.length > 300 ? "text-lg" : "text-2xl"}`}>
+      <p className={`leading-relaxed break-words whitespace-pre-wrap ${feeling.content.length > 300 ? "text-lg" : "text-2xl"}`}>
         {feeling.content}
       </p>
     </div>

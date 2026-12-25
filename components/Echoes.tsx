@@ -61,7 +61,7 @@ export default function Echoes({
 
   return (
     <section aria-label="Echoes">
-      <h2 className="font-serif text-xl font-medium">Echoes</h2>
+      <h2 className="text-xl font-medium">Echoes</h2>
 
       {loadError ? (
         <p role="alert" className="mt-3 text-soft">
