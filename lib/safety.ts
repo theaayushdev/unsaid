@@ -1,108 +1,111 @@
 /**
- * content safety utilities for 'unsaid'
- * contains basic profanity lists and rate limiting
+ * Content rules. Pure functions: the server enforces them, and the browser uses
+ * mentionsCrisis to offer support while someone is still writing.
+ *
+ * People write here about death, abuse and illness. Those words must never be
+ * blocked, so terms match whole words only, never parts of words.
  */
 
-const BANNED_WORDS = [
-    // core profanity
-    "fuck", "fucking", "fucker", "fuk", "fux", "fck",
-    "shit", "shitting", "shitter", "shyt", "sh1t",
-    "asshole", "ass", "arse", "a$$", "ahole",
-    "bitch", "bitches", "bitched", "b!tch",
-    "cunt", "cnut", "c*nt",
-    "dick", "dildo", "dyke", "d1ck",
-    "pussy", "pussies", "p*ssy",
-    "bastard", "bollocks", "wanker",
-    "faggot", "fag", "nigger", "nigga", "retard", // hate speech (always blocked)
-
-    // sexual/explicit
-    "porn", "porno", "sex", "sexy", "naked", "nude", "horny",
-    "cum", "jizz", "orgasm", "clit", "vagina", "penis",
-    "masturbate", "rape", "hentai", "milf",
-
-    // aggression/spam
-    "kill yourself", "kys", "suicide", "die", "dead",
-    "stfu", "dumb", "stupid", "idiot", "loser",
-    "spam", "scam", "hack", "buy", "crypto", "free money",
-
-    // Add more as needed
+const BLOCKED_WORDS = [
+  // slurs
+  "nigger", "nigga", "faggot", "fag", "retard", "tranny",
+  // swearing and insults
+  "fuck", "fucker", "motherfucker", "fuk", "fck", "shit", "bullshit", "asshole", "ass",
+  "bitch", "cunt", "dick", "dickhead", "pussy", "bastard", "wanker", "stfu",
+  // explicit
+  "porn", "porno", "hentai", "milf", "jizz", "cumshot", "dildo",
 ];
 
-/**
- * uses a combination of word list and common character substitutions
- */
-export function containsProfanity(text: string): boolean {
-    const cleanText = text
-        .toLowerCase()
-        .replace(/[0134578!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/g, (char) => {
-            const map: { [key: string]: string } = {
-                '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b',
-                '!': 'i', '@': 'a', '$': 's', '*': 'u', '#': 'h', '+': 't'
-            };
-            return map[char] || char;
-        })
-        .replace(/\s+/g, ''); // check without spaces to catch "f u c k"
+const ENDINGS = "(?:s|es|ed|er|ers|in|ing|ty|y)?";
 
-    // check for exact matches and substring matches
-    return BANNED_WORDS.some(word => {
-        const lowerText = text.toLowerCase();
-        // check normal text
-        if (lowerText.includes(word)) return true;
-        // check cleaned "leetspeak" text
-        if (cleanText.includes(word)) return true;
-        return false;
-    });
+// "fuck" also matches "fuuuck": each letter may repeat.
+const WORDS = BLOCKED_WORDS.map((word) =>
+  [...word].map((letter) => `${letter}+`).join(""),
+).join("|");
+const BLOCKED = new RegExp(`(?<![\\p{L}\\p{M}])(?:${WORDS})${ENDINGS}(?![\\p{L}\\p{M}])`, "u");
+const BLOCKED_SPELLED_OUT = new RegExp(
+  BLOCKED_WORDS.filter((word) => word.length > 3).join("|"),
+);
+
+const ABUSE = /\b(?:kys|(?:go|please|should|just)\s+(?:and\s+)?(?:kill|hang)\s+(?:yourself|urself)|^\s*(?:kill|hang)\s+(?:yourself|urself))\b/;
+
+const LEET: Record<string, string> = {
+  "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t",
+  "!": "i", "@": "a", $: "s",
+};
+
+function normalise(text: string): string {
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, "")
+    .replace(/[\u2018\u2019]/g, "'");
 }
 
-export function filterProfanity(text: string): string {
-    let filtered = text;
-    BANNED_WORDS.forEach(word => {
-        const regex = new RegExp(`\\b${word}\\b`, "gi");
-        filtered = filtered.replace(regex, "****");
-    });
-    return filtered;
+export function containsBlockedWords(text: string): boolean {
+  const plain = normalise(text);
+  if (BLOCKED.test(plain) || ABUSE.test(plain)) return true;
+
+  // "sh1t", "a$$": only inside tokens that also contain a letter.
+  const unleeted = plain.replace(/\S+/g, (token) =>
+    /[a-z]/.test(token) ? token.replace(/[013457!@$]/g, (c) => LEET[c]) : token,
+  );
+  if (BLOCKED.test(unleeted)) return true;
+
+  // "f u c k", "f.u.c.k"
+  const spelledOut = unleeted.match(/(?<![a-z])[a-z](?:[\s.*_-]+[a-z](?![a-z])){3,}/g) ?? [];
+  return spelledOut.some((run) => BLOCKED_SPELLED_OUT.test(run.replace(/[^a-z]/g, "")));
 }
 
-export const MAX_CONFESSIONS = 5;
-
-export function canPost(type: "confession" | "comment"): { allowed: boolean; remainingSeconds: number; countReached?: boolean } {
-    if (typeof window === 'undefined') return { allowed: true, remainingSeconds: 0 };
-
-    // Check lifetime limit for confessions
-    if (type === "confession") {
-        const countKey = 'unsaid_confession_count';
-        const count = parseInt(localStorage.getItem(countKey) || "0");
-        if (count >= 5) {
-            return { allowed: false, remainingSeconds: 0, countReached: true };
-        }
-    }
-
-    const key = `unsaid_last_${type}`;
-    const lastPost = localStorage.getItem(key);
-    const now = Date.now();
-    const cooldown = type === "confession" ? 60000 : 10000; // 1 min for confessions, 10s for comments
-
-    if (lastPost) {
-        const elapsed = now - parseInt(lastPost);
-        if (elapsed < cooldown) {
-            return {
-                allowed: false,
-                remainingSeconds: Math.ceil((cooldown - elapsed) / 1000)
-            };
-        }
-    }
-    return { allowed: true, remainingSeconds: 0 };
+/** Links, emails, handles and phone numbers: spam, or a way to expose someone. */
+export function containsContactDetails(text: string): boolean {
+  const plain = normalise(text);
+  if (/https?:\/\/|\bwww\./.test(plain)) return true;
+  if (/\b[a-z0-9-]+\.(?:com|net|org|io|co|ly|gg|xyz|ru)\b(?!\p{L})/u.test(plain)) return true;
+  if (/[\w.+-]+@[\w-]+\.\w+/.test(plain)) return true;
+  if (/(?:^|\s)@[a-z0-9_.]{3,}/.test(plain)) return true;
+  return (plain.match(/\+?\p{Nd}[\p{Nd}\s().-]{7,}\p{Nd}/gu) ?? []).some(
+    (run) => (run.match(/\p{Nd}/gu) ?? []).length >= 9,
+  );
 }
 
-export function recordPost(type: "confession" | "comment") {
-    if (typeof window !== 'undefined') {
-        const now = Date.now().toString();
-        localStorage.setItem(`unsaid_last_${type}`, now);
+const CRISIS = new RegExp(
+  [
+    "suicid(?:e|al)",
+    "kill(?:ing)? my ?self",
+    "hang(?:ing)? my ?self",
+    "(?:end|ending|take|taking) my (?:own )?life",
+    "end it all",
+    "(?:want|wanted|wanna|ready|going) (?:to )?die",
+    "(?:wish|wished) i (?:was|were) (?:dead|never born)",
+    "(?:don'?t|do not|didn'?t) (?:want to|wanna) (?:live|be alive|exist|be here|wake up)",
+    "no reason to live",
+    "better off without me",
+    "self[ -]?harm",
+    "(?:hurt|hurting|cut|cutting) my ?self",
+  ].join("|"),
+);
 
-        if (type === "confession") {
-            const countKey = 'unsaid_confession_count';
-            const currentCount = parseInt(localStorage.getItem(countKey) || "0");
-            localStorage.setItem(countKey, (currentCount + 1).toString());
-        }
-    }
+export function mentionsCrisis(text: string): boolean {
+  return CRISIS.test(normalise(text));
+}
+
+/** Tidies text for storage: no control or direction-override characters. */
+export function cleanText(text: string): string {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, " ")
+    .replace(/\n{4,}/g, "\n\n\n")
+    .trim();
+}
+
+/** Returns a message for the writer, or null when the text is fine. */
+export function findProblem(text: string): string | null {
+  if (containsContactDetails(text)) {
+    return "Please leave out links, phone numbers, emails and usernames, so everyone stays anonymous.";
+  }
+  if (containsBlockedWords(text)) {
+    return "A word in here isn’t allowed. Your text is still here, so you can change it and try again.";
+  }
+  return null;
 }

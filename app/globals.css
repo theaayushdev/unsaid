@@ -1,49 +1,93 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fcfbf9;
-  /* Warm paper white */
-  --foreground: #292524;
-  /* Warm stone-800 */
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-serif);
+  color-scheme: light dark;
+  --paper: #fcfbf9;
+  --card: #ffffff;
+  --ink: #1c1917;
+  --soft: #57534e;
+  --line: #d6d3d1;
+  --wash: #f5f3ef;
+  --felt: #be123c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0c0a09;
-    /* Warm stone-950 */
-    --foreground: #e7e5e4;
-    /* Warm stone-200 */
+    --paper: #12100f;
+    --card: #1c1917;
+    --ink: #f0eeec;
+    --soft: #b3ada8;
+    --line: #44403c;
+    --wash: #272321;
+    --felt: #fb7185;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-wash: var(--wash);
+  --color-felt: var(--felt);
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
 }
 
-::selection {
-  background-color: #d6d3d1;
-  /* stone-300 */
-  color: #1c1917;
+@layer base {
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* The page behind an open dialog does not scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  dialog::backdrop {
+    background: rgb(12 10 9 / 0.6);
+  }
 }
 
-/* Hide scrollbar for clean UI but allow scroll */
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
+@layer components {
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line bg-card px-4 text-sm text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply border-ink bg-ink font-medium text-paper hover:opacity-85;
+  }
+
+  .link {
+    @apply underline decoration-line underline-offset-4 hover:decoration-ink;
+  }
+
+  .field {
+    @apply block w-full resize-none rounded-2xl border border-line bg-card px-4 py-3.5 text-base leading-relaxed text-ink placeholder:text-soft focus:border-ink focus:outline-none;
+  }
 }
 
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

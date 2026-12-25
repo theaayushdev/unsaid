@@ -1,41 +1,46 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Playfair_Display } from "next/font/google";
+import Link from "next/link";
+import { connection } from "next/server";
 import { Analytics } from "@vercel/analytics/next";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"] });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-import { Playfair_Display } from "next/font/google";
-const playfair = Playfair_Display({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  display: "swap",
-});
+const title = "Unsaid | Anonymous Feelings";
+const description = "Write what you never said. No names. No judgments.";
 
 export const metadata: Metadata = {
-  title: "Unsaid | Anonymous Feelings",
-  description: "Write what you never said. No names. No judgments.",
+  metadataBase: new URL(siteUrl),
+  title: { default: title, template: "%s | Unsaid" },
+  description,
+  openGraph: { title, description, siteName: "Unsaid", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfbf9" },
+    { media: "(prefers-color-scheme: dark)", color: "#12100f" },
+  ],
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Every page is rendered per request, so its scripts carry the security nonce.
+  await connection();
+
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
-      >
-        {children}
+    <html lang="en" className={`${geist.variable} ${playfair.variable}`}>
+      <body className="flex min-h-dvh flex-col font-sans">
+        <div className="flex-1">{children}</div>
+        <footer className="mx-auto flex w-full max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-10 text-sm text-soft">
+          <Link className="link" href="/about">Privacy and rules</Link>
+          <a className="link" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">
+            Need to talk to someone?
+          </a>
+        </footer>
         <Analytics />
       </body>
     </html>

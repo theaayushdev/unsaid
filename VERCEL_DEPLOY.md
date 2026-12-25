@@ -1,37 +1,30 @@
-# Deploying 'Unsaid' to Vercel
+# Deploying Unsaid
 
-Your application is production-ready. Follow these steps to deploy it live.
+Never write real keys in this file or anywhere else in the repository.
 
-## 1. Push to GitHub
-If you haven't already, push your code to a GitHub repository.
+## 1. Database
 
-## 2. Connect to Vercel
-1. Go to [Vercel Dashboard](https://vercel.com/dashboard).
-2. Click **"Add New..."** -> **"Project"**.
-3. Import your GitHub repository.
+1. Open your project in the [Supabase dashboard](https://supabase.com/dashboard). Restore it if it is paused, or create a new one.
+2. If a secret key was ever committed, create a new one in the API key settings and delete the old one. Removing it from a file is not enough, because git keeps the history.
+3. Open the SQL editor, paste all of `supabase/schema.sql` and run it. It keeps existing posts and is safe to run again.
 
-## 3. Configure Environment Variables (CRITICAL)
-Before clicking "Deploy", you must add the environment variables. 
-Find the **"Environment Variables"** section in the Vercel deployment screen and add these three:
+## 2. Environment variables
+
+Add these in Vercel under **Settings > Environment Variables**, and in `.env.local` for local work:
 
 | Name | Value |
 |------|-------|
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://fpgxhlhrlymcvzfqhptn.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `sb_publishable_JDQW0Urbf5zB6S4vKuKR8Q_6MtL0mZp` |
-| `SUPABASE_SERVICE_ROLE_KEY` | `sb_secret_fRK2dtOFhrKB8C7RrGjavw_yRR3bP2Z` |
-| `ADMIN_PASSWORD` | *Your secure password (e.g. `MySecret123`)* |
+| `NEXT_PUBLIC_SUPABASE_URL` | Your project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Your secret (service role) key |
+| `ADMIN_PASSWORD` | A long random password, used at `/devunsaid` |
 
-*(Note: These are the same keys currently in your `.env.local` file).*
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` is no longer used and can be removed.
 
-## 4. Deploy
-Click **"Deploy"**. Vercel will build your app.
-Once finished, you will get a live URL (e.g., `https://unsaid.vercel.app`).
+## 3. Deploy
 
-## 5. Verify Database
-Your database is already set up and working. You do not need to do anything else in Supabase.
+Run the SQL before you deploy: this version needs the new columns, and the older version stops working once the SQL has run. Then push to the branch Vercel deploys from. Changes to environment variables need a redeploy.
 
----
-### Troubleshooting
-If the build fails on Vercel:
-- Ensure you copied the keys exactly without extra spaces.
-- Check the "Build Logs" in Vercel for any specific error messages.
+## 4. Check
+
+- Release a post, reply to it, then take it back.
+- Sign in at `/devunsaid` and look at the Reported tab regularly. Three reports hide a post until you approve it.
