@@ -1,20 +1,11 @@
 import Link from "next/link";
 
 export default function NotFound() {
-    return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-neutral-50 px-4 text-center">
-            <h2 className="mb-2 text-xl font-light text-neutral-900">
-                Page not found
-            </h2>
-            <p className="mb-6 text-sm text-neutral-500">
-                The page you are looking for does not exist.
-            </p>
-            <Link
-                href="/"
-                className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-700 transition-colors hover:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:ring-offset-2"
-            >
-                Return home
-            </Link>
-        </div>
-    );
+  return (
+    <main className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
+      <h1 className="font-serif text-3xl font-bold">This is no longer here</h1>
+      <p className="mt-3 text-soft">It may have been taken back by the person who wrote it.</p>
+      <Link href="/" className="btn mt-6">Return home</Link>
+    </main>
+  );
 }

@@ -1,0 +1,58 @@
+"use client";
+
+import type { Feeling } from "@/lib/types";
+import Dialog from "./Dialog";
+import Echoes from "./Echoes";
+import LikeButton, { type LikeState } from "./LikeButton";
+import ReportButton from "./ReportButton";
+import TimeAgo from "./TimeAgo";
+
+export function FeelingText({ feeling }: { feeling: Feeling }) {
+  return (
+    <p className={`leading-relaxed break-words whitespace-pre-wrap font-serif ${feeling.content.length > 300 ? "text-lg" : "text-2xl"}`}>
+      {feeling.content}
+    </p>
+  );
+}
+
+export function FeelingMeta({ feeling, onLike }: { feeling: Feeling; onLike: (state: LikeState) => void }) {
+  return (
+    <div className="flex items-center text-sm text-soft">
+      <span className="mr-auto">
+        <TimeAgo iso={feeling.created_at} />
+        {feeling.mood && ` · ${feeling.mood}`}
+      </span>
+      <ReportButton type="feeling" id={feeling.id} />
+      <LikeButton type="feeling" item={feeling} onChange={onLike} />
+    </div>
+  );
+}
+
+export default function FeelingDialog({
+  feeling,
+  onClose,
+  onUpdate,
+  onAnother,
+}: {
+  feeling: Feeling;
+  onClose: () => void;
+  onUpdate: (changes: Partial<Feeling>) => void;
+  onAnother?: () => void;
+}) {
+  return (
+    <Dialog label="One feeling and its echoes" onClose={onClose} className="max-w-2xl">
+      <div className="flex max-h-[90dvh] flex-col">
+        <div className="flex justify-end gap-2 border-b border-line p-3">
+          {onAnother && <button type="button" onClick={onAnother} className="btn">Read another</button>}
+          <button type="button" onClick={onClose} className="btn">Close</button>
+        </div>
+        <div className="space-y-6 overflow-y-auto p-6 sm:p-8">
+          <FeelingText feeling={feeling} />
+          <FeelingMeta feeling={feeling} onLike={onUpdate} />
+          <hr className="border-line" />
+          <Echoes key={feeling.id} feelingId={feeling.id} onCount={(comment_count) => onUpdate({ comment_count })} />
+        </div>
+      </div>
+    </Dialog>
+  );
+}

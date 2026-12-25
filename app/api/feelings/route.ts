@@ -1,65 +1,27 @@
-import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/supabaseServer";
+import { addFeeling, getFeed } from "@/lib/feelings";
+import { cleanText, findProblem } from "@/lib/safety";
+import { ApiError, ownerToken, rateLimit, readBody, route } from "@/lib/security";
+import { MAX_FEELING, MOODS } from "@/lib/types";
 
-type RequestBody = {
-  content?: string;
-  mood?: string;
-};
+export const GET = route(async (req) => {
+  const params = new URL(req.url).searchParams;
+  return getFeed(params.get("cursor"), params.get("mood"));
+});
 
-const MAX_LENGTH = 800;
-
-export async function POST(req: Request) {
-  const now = Date.now();
-
-  const body = (await req.json().catch(() => null)) as RequestBody | null;
-  if (!body || typeof body.content !== "string") {
-    return NextResponse.json(
-      { error: "Content is required." },
-      { status: 400 },
-    );
+export const POST = route(async (req) => {
+  const body = await readBody(req);
+  const content = typeof body.content === "string" ? cleanText(body.content) : "";
+  if (!content) throw new ApiError(400, "Please write something before releasing.");
+  if (content.length > MAX_FEELING) {
+    throw new ApiError(400, `Please keep it within ${MAX_FEELING} characters.`);
   }
+  const problem = findProblem(content);
+  if (problem) throw new ApiError(422, problem);
 
-  const content = body.content.trim();
-  if (!content) {
-    return NextResponse.json(
-      { error: "Please write something before releasing." },
-      { status: 400 },
-    );
-  }
+  await rateLimit(req, "post", 5, 600);
+  await rateLimit(req, "post-day", 30, 86_400);
 
-  if (content.length > MAX_LENGTH) {
-    return NextResponse.json(
-      { error: `Please keep it within ${MAX_LENGTH} characters.` },
-      { status: 400 },
-    );
-  }
-
-  const mood =
-    typeof body.mood === "string" && body.mood.length <= 40
-      ? body.mood
-      : null;
-
-  const { data, error } = await supabaseServer
-    .from("feelings")
-    .insert({ content, mood })
-    .select("*")
-    .single();
-
-  if (error) {
-    console.error("Error inserting feeling", error);
-    return NextResponse.json(
-      { error: "Could not release this right now. Please try again." },
-      { status: 500 },
-    );
-  }
-
-  return NextResponse.json(
-    {
-      feeling: data,
-      receivedAt: now,
-    },
-    { status: 201 },
-  );
-}
-
-
+  const mood = MOODS.find((tag) => tag === body.mood) ?? null;
+  const feeling = await addFeeling(content, mood);
+  return { feeling, token: ownerToken(feeling.id) };
+});
