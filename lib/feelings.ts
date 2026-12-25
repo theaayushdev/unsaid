@@ -1,12 +1,14 @@
 import "server-only";
 import { db } from "./db";
 import { isId, readVisitor, unwrap } from "./security";
-import { MOODS, type Comment, type FeedPage, type Feeling } from "./types";
+import { MOODS, type Comment, type FeedPage, type Feeling, type OwnFeeling } from "./types";
 
 const PAGE_SIZE = 24;
-const FEELING = "id, content, mood, created_at, like_count, comment_count";
+const FEELING = "id, content, mood, recipient, allow_replies, created_at, like_count, comment_count";
 const COMMENT = "id, content, created_at, like_count";
 const TIMESTAMP = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|\+00:00)$/;
+
+const now = () => new Date().toISOString();
 
 type Row<T> = Omit<T, "liked">;
 
@@ -28,16 +30,44 @@ async function withLikes(rows: Row<Feeling>[]): Promise<Feeling[]> {
   return rows.map((row) => ({ ...row, liked: liked.has(row.id) }));
 }
 
-export async function getFeed(cursor?: string | null, mood?: string | null): Promise<FeedPage> {
+type FeedOptions = {
+  cursor?: string | null;
+  mood?: string | null;
+  to?: string | null;
+  sort?: string | null;
+};
+
+/** The most felt posts of the last 30 days. One page only. */
+async function getMostFelt(): Promise<FeedPage> {
+  const rows = unwrap(
+    await db()
+      .from("feelings")
+      .select(FEELING)
+      .eq("hidden", false)
+      .gt("like_count", 0)
+      .lte("created_at", now())
+      .gte("created_at", new Date(Date.now() - 30 * 86_400_000).toISOString())
+      .order("like_count", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(PAGE_SIZE),
+  ) as Row<Feeling>[];
+  return { feelings: await withLikes(rows), next: null };
+}
+
+export async function getFeed({ cursor, mood, to, sort }: FeedOptions = {}): Promise<FeedPage> {
+  if (sort === "felt") return getMostFelt();
+
   let query = db()
     .from("feelings")
     .select(FEELING)
     .eq("hidden", false)
+    .lte("created_at", now())
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(PAGE_SIZE + 1);
 
   if (mood && (MOODS as readonly string[]).includes(mood)) query = query.eq("mood", mood);
+  if (to) query = query.eq("recipient_key", to.toLowerCase());
 
   // Checked strictly, because these values go into a filter expression.
   const [at, id] = (cursor ?? "").split("_");
@@ -57,7 +87,13 @@ export async function getFeed(cursor?: string | null, mood?: string | null): Pro
 export async function getFeeling(id: string): Promise<Feeling | null> {
   if (!isId(id)) return null;
   const row = unwrap(
-    await db().from("feelings").select(FEELING).eq("id", id).eq("hidden", false).maybeSingle(),
+    await db()
+      .from("feelings")
+      .select(FEELING)
+      .eq("id", id)
+      .eq("hidden", false)
+      .lte("created_at", now())
+      .maybeSingle(),
   ) as Row<Feeling> | null;
   return row ? (await withLikes([row]))[0] : null;
 }
@@ -67,9 +103,25 @@ export async function getRandomFeeling(): Promise<Feeling | null> {
   return rows.length ? (await withLikes(rows))[0] : null;
 }
 
-export async function addFeeling(content: string, mood: string | null): Promise<Feeling> {
+/** The writer's own post, even while it is sealed or hidden. Check the owner first. */
+export async function getOwnFeeling(id: string): Promise<OwnFeeling> {
+  const { hidden, ...row } = unwrap(
+    await db().from("feelings").select(`${FEELING}, hidden`).eq("id", id).single(),
+  ) as Row<Feeling> & { hidden: boolean };
+  const sealed = new Date(row.created_at).getTime() > Date.now();
+  return {
+    feeling: (await withLikes([row]))[0],
+    state: hidden ? "hidden" : sealed ? "sealed" : "public",
+  };
+}
+
+type NewFeeling = Pick<Feeling, "content" | "mood" | "recipient" | "allow_replies" | "created_at"> & {
+  owner_hash: string;
+};
+
+export async function addFeeling(values: NewFeeling): Promise<Feeling> {
   const row = unwrap(
-    await db().from("feelings").insert({ content, mood }).select(FEELING).single(),
+    await db().from("feelings").insert(values).select(FEELING).single(),
   ) as Row<Feeling>;
   return { ...row, liked: false };
 }
@@ -102,6 +154,6 @@ export async function addComment(feelingId: string, content: string): Promise<Co
 export async function isVisible(type: "feeling" | "comment", id: string): Promise<boolean> {
   const table = type === "feeling" ? "feelings" : "comments";
   return !!unwrap(
-    await db().from(table).select("id").eq("id", id).eq("hidden", false).maybeSingle(),
+    await db().from(table).select("id").eq("id", id).eq("hidden", false).lte("created_at", now()).maybeSingle(),
   );
 }

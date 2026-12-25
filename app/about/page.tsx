@@ -24,18 +24,22 @@ export default function AboutPage() {
       <h1 className="mt-10 font-serif text-4xl font-bold tracking-tight">Privacy and rules</h1>
 
       <Section title="What is public">
-        <p>Everything you release, and every reply, can be read by anyone. Leave out anything that could identify you or someone else.</p>
+        <p>Everything you release, and every reply, can be read by anyone. Leave out anything that could identify you or someone else, including full names in the “To” line.</p>
       </Section>
 
       <Section title="What we store">
-        <p><strong>Your words</strong>, the mood you chose and the time. We don’t ask for a name, email or account, and we don’t record who wrote a post.</p>
+        <p><strong>Your words</strong>, who you addressed them to, the mood you chose and the time. We don’t ask for a name, email or account, and we don’t record who wrote a post.</p>
         <p><strong>A random cookie</strong>, set the first time you mark something as felt. It lets you undo it and stops double counting.</p>
         <p><strong>A scrambled form of your network address</strong>, to limit spam. For posting it changes every day and is cleared after it expires. If you report something, one stays with the report until we review it.</p>
         <p>Drafts stay on your device. Our host, Vercel, handles the connection and gives us visit counts that don’t use cookies.</p>
       </Section>
 
       <Section title="Taking something back">
-        <p>After you release something, you can take it back until you close that browser tab. After that we can’t tell which posts are yours, but you can use Report to ask for one to be looked at.</p>
+        <p>After you release something, you get a private link. It lets you read the replies, turn them off or take your words back at any time. We only keep a scrambled form of it, so we can’t recover it or tell which posts are yours. Without it, you can use Report to ask for a post to be looked at.</p>
+      </Section>
+
+      <Section title="Sealed letters">
+        <p>A sealed letter stays off the site until the day you picked, then becomes public. It is stored on our server, so the people who run Unsaid could read it before then.</p>
       </Section>
 
       <Section title="Keep it kind">

@@ -1,18 +1,18 @@
-import { addComment, getComments, isVisible } from "@/lib/feelings";
+import { addComment, getComments, getFeeling } from "@/lib/feelings";
 import { cleanText, findProblem } from "@/lib/safety";
 import { ApiError, rateLimit, readBody, requireId, route } from "@/lib/security";
-import { MAX_COMMENT } from "@/lib/types";
+import { MAX_COMMENT, type Feeling } from "@/lib/types";
 
 type Context = { params: Promise<{ id: string }> };
 
-async function visibleId({ params }: Context): Promise<string> {
-  const id = requireId((await params).id);
-  if (!(await isVisible("feeling", id))) throw new ApiError(404, "This is no longer here.");
-  return id;
+async function visibleFeeling({ params }: Context): Promise<Feeling> {
+  const feeling = await getFeeling(requireId((await params).id));
+  if (!feeling) throw new ApiError(404, "This is no longer here.");
+  return feeling;
 }
 
 export const GET = route<Context>(async (_req, ctx) => ({
-  comments: await getComments(await visibleId(ctx)),
+  comments: await getComments((await visibleFeeling(ctx)).id),
 }));
 
 export const POST = route<Context>(async (req, ctx) => {
@@ -26,5 +26,7 @@ export const POST = route<Context>(async (req, ctx) => {
   if (problem) throw new ApiError(422, problem);
 
   await rateLimit(req, "comment", 15, 600);
-  return { comment: await addComment(await visibleId(ctx), content) };
+  const feeling = await visibleFeeling(ctx);
+  if (!feeling.allow_replies) throw new ApiError(403, "The writer only wanted to be heard, so replies are off.");
+  return { comment: await addComment(feeling.id, content) };
 });

@@ -26,5 +26,5 @@ Run the SQL before you deploy: this version needs the new columns, and the older
 
 ## 4. Check
 
-- Release a post, reply to it, then take it back.
+- Release a post, open its private link, reply to it, then take it back.
 - Sign in at `/devunsaid` and look at the Reported tab regularly. Three reports hide a post until you approve it.

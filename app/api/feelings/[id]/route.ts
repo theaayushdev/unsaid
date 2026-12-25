@@ -1,12 +1,20 @@
 import { db } from "@/lib/db";
-import { ApiError, isOwner, readBody, requireId, route, unwrap } from "@/lib/security";
+import { ApiError, readBody, requireId, requireOwner, route, unwrap } from "@/lib/security";
 
 type Context = { params: Promise<{ id: string }> };
 
-/** Lets a writer take back their own post, using the token they got on release. */
+// Both need the token from the writer's private link.
+
+export const PATCH = route<Context>(async (req, { params }) => {
+  const id = requireId((await params).id);
+  const { token, allow_replies } = await readBody(req);
+  await requireOwner(id, token);
+  if (typeof allow_replies !== "boolean") throw new ApiError(400, "That request wasn’t valid.");
+  unwrap(await db().from("feelings").update({ allow_replies }).eq("id", id));
+});
+
 export const DELETE = route<Context>(async (req, { params }) => {
   const id = requireId((await params).id);
-  const { token } = await readBody(req);
-  if (!isOwner(id, token)) throw new ApiError(403, "Only the writer can take this back.");
+  await requireOwner(id, (await readBody(req)).token);
   unwrap(await db().from("feelings").delete().eq("id", id));
 });
