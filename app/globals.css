@@ -1,25 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --paper: #fcfbf9;
   --card: #ffffff;
   --ink: #1c1917;
   --soft: #57534e;
-  --line: #d6d3d1;
+  --line: #ddd8d3;
   --wash: #f5f3ef;
   --felt: #be123c;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+.only-dark {
+  display: none;
+}
+
+/* Dark when chosen, or when the device is dark and nothing was chosen. */
+@custom-variant night {
+  &:where([data-theme="dark"]) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme])) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  @variant night {
+    color-scheme: dark;
     --paper: #12100f;
     --card: #1c1917;
     --ink: #f0eeec;
     --soft: #b3ada8;
-    --line: #44403c;
+    --line: #3a3633;
     --wash: #272321;
     --felt: #fb7185;
+
+    .only-dark {
+      display: block;
+    }
+    .only-light {
+      display: none;
+    }
   }
 }
 
@@ -78,6 +102,10 @@
 
   .link {
     @apply underline decoration-line underline-offset-4 hover:decoration-ink;
+  }
+
+  .tab {
+    @apply min-h-10 text-soft underline-offset-8 hover:text-ink aria-pressed:text-ink aria-pressed:underline;
   }
 
   .field {

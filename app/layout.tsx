@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Playfair_Display } from "next/font/google";
 import Link from "next/link";
-import { connection } from "next/server";
+import { cookies } from "next/headers";
 import { Analytics } from "@vercel/analytics/next";
+import ThemeToggle from "@/components/ThemeToggle";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -28,12 +29,14 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Every page is rendered per request, so its scripts carry the security nonce.
-  await connection();
+  // Reading a cookie also makes every page render per request, so its scripts carry the security nonce.
+  const saved = (await cookies()).get("theme")?.value;
+  const theme = saved === "dark" || saved === "light" ? saved : undefined;
 
   return (
-    <html lang="en" className={`${geist.variable} ${playfair.variable}`}>
-      <body className="flex min-h-dvh flex-col font-sans">
+    <html lang="en" data-theme={theme} suppressHydrationWarning className={`${geist.variable} ${playfair.variable}`}>
+      <body className="relative flex min-h-dvh flex-col font-sans">
+        <ThemeToggle />
         <div className="flex-1">{children}</div>
         <footer className="mx-auto flex w-full max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-10 text-sm text-soft">
           <Link className="link" href="/about">Privacy and rules</Link>

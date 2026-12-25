@@ -44,7 +44,7 @@ export default function LikeButton({
       <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-5 stroke-current ${liked ? "fill-current" : "fill-none"}`} strokeWidth={1.75} strokeLinejoin="round">
         <path d="M12 20.5s-7.5-4.6-9-9.3C2 7.8 4 5 7 5c2.1 0 3.9 1.2 5 3 1.1-1.8 2.9-3 5-3 3 0 5 2.8 4 6.2-1.5 4.7-9 9.3-9 9.3Z" />
       </svg>
-      {like_count}
+      {like_count > 0 && like_count}
     </button>
   );
 }
