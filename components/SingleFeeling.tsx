@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Feeling } from "@/lib/types";
-import Echoes from "./Echoes";
+import Comments from "./Comments";
 import { FeelingMeta, FeelingText } from "./FeelingDialog";
 
 export default function SingleFeeling({ feeling: initial }: { feeling: Feeling }) {
@@ -12,7 +12,7 @@ export default function SingleFeeling({ feeling: initial }: { feeling: Feeling }
       <FeelingText feeling={feeling} />
       <FeelingMeta feeling={feeling} onLike={(state) => setFeeling((f) => ({ ...f, ...state }))} />
       <hr className="border-line" />
-      <Echoes feelingId={feeling.id} open={feeling.allow_replies} />
+      <Comments feelingId={feeling.id} open={feeling.allow_replies} />
     </article>
   );
 }

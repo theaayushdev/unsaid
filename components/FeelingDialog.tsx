@@ -2,7 +2,7 @@
 
 import type { Feeling } from "@/lib/types";
 import Dialog from "./Dialog";
-import Echoes from "./Echoes";
+import Comments from "./Comments";
 import LikeButton, { type LikeState } from "./LikeButton";
 import ReportButton from "./ReportButton";
 import ShareButton from "./ShareButton";
@@ -45,7 +45,7 @@ export default function FeelingDialog({
   onAnother?: () => void;
 }) {
   return (
-    <Dialog label="One feeling and its echoes" onClose={onClose} className="max-w-2xl max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
+    <Dialog label="One feeling and its comments" onClose={onClose} className="max-w-2xl max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
       <div className="flex max-h-[90dvh] flex-col max-sm:h-full max-sm:max-h-none">
         <div className="flex justify-end gap-2 border-b border-line p-3">
           {onAnother && <button type="button" onClick={onAnother} className="btn">Read another</button>}
@@ -55,7 +55,7 @@ export default function FeelingDialog({
           <FeelingText feeling={feeling} />
           <FeelingMeta feeling={feeling} onLike={onUpdate} />
           <hr className="border-line" />
-          <Echoes key={feeling.id} feelingId={feeling.id} open={feeling.allow_replies} onCount={(comment_count) => onUpdate({ comment_count })} />
+          <Comments key={feeling.id} feelingId={feeling.id} open={feeling.allow_replies} onCount={(comment_count) => onUpdate({ comment_count })} />
         </div>
       </div>
     </Dialog>

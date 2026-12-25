@@ -55,7 +55,7 @@ export default function FeelingCard({
           <button
             type="button"
             onClick={onOpen}
-            aria-label={`Open echoes. ${feeling.comment_count} so far`}
+            aria-label={`Open comments. ${feeling.comment_count} so far`}
             className="inline-flex min-h-10 items-center gap-1.5 px-2 tabular-nums hover:text-ink"
           >
             <svg

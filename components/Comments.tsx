@@ -10,7 +10,7 @@ import ReportButton from "./ReportButton";
 import TimeAgo from "./TimeAgo";
 
 /** The replies to one feeling, and the form to add one. */
-export default function Echoes({
+export default function Comments({
   feelingId,
   open,
   onCount,
@@ -60,8 +60,8 @@ export default function Echoes({
   };
 
   return (
-    <section aria-label="Echoes">
-      <h2 className="text-xl font-medium">Echoes</h2>
+    <section aria-label="Comments">
+      <h2 className="text-xl font-medium">Comments</h2>
 
       {loadError ? (
         <p role="alert" className="mt-3 text-soft">
@@ -75,17 +75,18 @@ export default function Echoes({
           Listening…
         </p>
       ) : comments.length === 0 ? (
-        open && <p className="mt-3 text-soft">No one has answered yet. A kind word goes a long way.</p>
+        open && <p className="mt-3 text-soft">No comments yet.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-line">
+        <ul>
           {comments.map((comment) => (
-            <li key={comment.id} className="py-4">
+            // Each comment hangs off one line that runs down from the heading.
+            <li
+              key={comment.id}
+              className="relative pt-4 pl-9 before:absolute before:top-0 before:left-2 before:h-8 before:w-5 before:rounded-bl-xl before:border-b before:border-l before:border-soft/50 not-last:after:absolute not-last:after:top-5 not-last:after:bottom-0 not-last:after:left-2 not-last:after:border-l not-last:after:border-soft/50"
+            >
               <p className="leading-relaxed break-words whitespace-pre-wrap">{comment.content}</p>
-              <div className="mt-1 -mb-2 flex items-center text-sm text-soft">
-                <span className="mr-auto">
-                  <TimeAgo iso={comment.created_at} />
-                </span>
-                <ReportButton type="comment" id={comment.id} />
+              <div className="flex items-center gap-1 text-sm text-soft">
+                <TimeAgo iso={comment.created_at} />
                 <LikeButton
                   type="comment"
                   item={comment}
@@ -93,6 +94,7 @@ export default function Echoes({
                     setComments((all) => all && all.map((c) => (c.id === comment.id ? { ...c, ...state } : c)))
                   }
                 />
+                <ReportButton type="comment" id={comment.id} />
               </div>
             </li>
           ))}
@@ -102,15 +104,15 @@ export default function Echoes({
       {!open && <p className="mt-3 text-soft">The writer only wanted to be heard, so replies are off.</p>}
       {open && (
         <form onSubmit={submit} className="mt-5 space-y-3">
-          <label htmlFor={`echo-${feelingId}`} className="sr-only">
-            Your reply
+          <label htmlFor={`comment-${feelingId}`} className="sr-only">
+            Your comment
           </label>
           <textarea
-            id={`echo-${feelingId}`}
+            id={`comment-${feelingId}`}
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder="Whisper back a kind word…"
-            rows={3}
+            placeholder="Write a comment"
+            rows={2}
             maxLength={MAX_COMMENT}
             className="field"
           />
@@ -121,11 +123,9 @@ export default function Echoes({
             </p>
           )}
           <div className="flex items-center justify-between">
-            <span className="text-sm text-soft tabular-nums">
-              {text.length} / {MAX_COMMENT}
-            </span>
+            <span className="text-sm text-soft tabular-nums">{text && `${MAX_COMMENT - text.length} left`}</span>
             <button type="submit" disabled={!text.trim() || sending} className="btn btn-primary">
-              {sending ? "Sending…" : "Reply"}
+              {sending ? "Sending…" : "Comment"}
             </button>
           </div>
         </form>

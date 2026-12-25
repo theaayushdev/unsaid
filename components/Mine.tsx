@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { api, messageOf } from "@/lib/client";
 import type { OwnFeeling } from "@/lib/types";
-import Echoes from "./Echoes";
+import Comments from "./Comments";
 import { FeelingText } from "./FeelingDialog";
 import ShareButton from "./ShareButton";
 
@@ -95,7 +95,7 @@ function OwnPost({ id, token }: { id: string; token: string }) {
       {state === "public" && (
         <>
           <hr className="border-line" />
-          <Echoes feelingId={feeling.id} open={feeling.allow_replies} />
+          <Comments feelingId={feeling.id} open={feeling.allow_replies} />
         </>
       )}
     </article>
